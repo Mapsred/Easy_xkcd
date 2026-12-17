@@ -18,8 +18,6 @@ Pistes :
 ## Migration Material 3
 
 - [ ] Tester le dialogue de crash ACRA (`CrashReportActivity`), qui n'est actif qu'en release.
-- [ ] Sans couleurs dynamiques, le sélecteur Système / Clair / Sombre prend le violet par défaut de
-      Material 3 au lieu de la couleur d'accent.
 - [ ] Vérifier la recherche de la barre d'outils et l'icône favori active avec les couleurs dynamiques.
 - [ ] Migrer `CardView` vers `MaterialCardView`, `Toolbar` vers `MaterialToolbar` et le champ du
       dialogue de crash vers `TextInputLayout`.
