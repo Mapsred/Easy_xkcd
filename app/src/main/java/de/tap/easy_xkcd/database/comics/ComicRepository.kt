@@ -15,6 +15,8 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
 import de.tap.easy_xkcd.database.ProgressStatus
 import de.tap.easy_xkcd.explainXkcd.ExplainXkcdApi
+import de.tap.easy_xkcd.reddit.RedditSearchApi
+import de.tap.easy_xkcd.reddit.findThread
 import de.tap.easy_xkcd.utils.AppSettings
 import de.tap.easy_xkcd.utils.SharedPrefManager
 import kotlinx.coroutines.CoroutineScope
@@ -23,9 +25,6 @@ import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import okhttp3.OkHttpClient
-import okhttp3.Request
-import org.json.JSONObject
 import timber.log.Timber
 import java.io.File
 import java.io.FileOutputStream
@@ -104,7 +103,7 @@ class ComicRepositoryImpl @Inject constructor(
     private val sharedPrefs: SharedPrefManager,
     private val settings: AppSettings,
     private val comicDao: ComicDao,
-    private val client: OkHttpClient,
+    private val redditSearchApi: RedditSearchApi,
     val coroutineScope: CoroutineScope,
     private val explainXkcdApi: ExplainXkcdApi,
     private val xkcdApi: XkcdApi,
@@ -197,25 +196,7 @@ class ComicRepositoryImpl @Inject constructor(
 
     override suspend fun oldestUnreadComic() = comicDao.oldestUnreadComic()
 
-    //TODO Use RedditSearchApi via Retrofit
-    override suspend fun getRedditThread(comic: Comic) = withContext(Dispatchers.IO) {
-        try {
-            return@withContext "https://www.reddit.com" + client.newCall(
-                Request.Builder()
-                    .url("https://www.reddit.com/r/xkcd/search.json?q=${comic.title}&restrict_sr=on")
-                    .build()
-            )
-                .execute().body?.let {
-                    JSONObject(it.string())
-                        .getJSONObject("data")
-                        .getJSONArray("children").getJSONObject(0).getJSONObject("data")
-                        .getString("permalink")
-                }
-        } catch (e: Exception) {
-            Timber.e(e, "When getting reddit thread for $comic")
-            return@withContext null
-        }
-    }
+    override suspend fun getRedditThread(comic: Comic) = redditSearchApi.findThread(comic.title)
 
     override suspend fun getUriForSharing(number: Int): Uri? {
         saveOfflineBitmap(number)
@@ -478,8 +459,8 @@ class ComicRepositoryModule {
         sharedPrefs: SharedPrefManager,
         settings: AppSettings,
         comicDao: ComicDao,
-        client: OkHttpClient,
+        redditSearchApi: RedditSearchApi,
         explainXkcdApi: ExplainXkcdApi,
         xkcdApi: XkcdApi
-    ): ComicRepository = ComicRepositoryImpl(context, sharedPrefs, settings, comicDao, client, CoroutineScope(Dispatchers.Main), explainXkcdApi, xkcdApi)
+    ): ComicRepository = ComicRepositoryImpl(context, sharedPrefs, settings, comicDao, redditSearchApi, CoroutineScope(Dispatchers.Main), explainXkcdApi, xkcdApi)
 }

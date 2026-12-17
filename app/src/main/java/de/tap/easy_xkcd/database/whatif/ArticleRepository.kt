@@ -12,6 +12,7 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
 import de.tap.easy_xkcd.database.ProgressStatus
 import de.tap.easy_xkcd.reddit.RedditSearchApi
+import de.tap.easy_xkcd.reddit.findThread
 import de.tap.easy_xkcd.utils.AppSettings
 import de.tap.easy_xkcd.utils.AppTheme
 import de.tap.easy_xkcd.utils.SharedPrefManager
@@ -219,13 +220,8 @@ class ArticleRepositoryImpl @Inject constructor(
         }
     }
 
-    override suspend fun getRedditThread(article: Article): Uri? = try {
-        redditSearchApi.search(article.title)?.url?.let { Uri.parse(it) }
-    } catch (e: Exception) {
-        // Reddit may refuse the request (e.g. HTTP 403) or the device may be offline
-        Timber.e(e, "When getting reddit thread for $article")
-        null
-    }
+    override suspend fun getRedditThread(article: Article) =
+        redditSearchApi.findThread(article.title)?.let { Uri.parse(it) }
 
     override suspend fun setFavorite(number: Int, favorite: Boolean) {
         articleDao.setFavorite(number, favorite)
