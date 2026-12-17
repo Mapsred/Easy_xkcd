@@ -59,6 +59,11 @@ android {
     testOptions {
         unitTests {
             includeAndroidResources = true
+            all {
+                // Robolectric appends to the boot classpath, which disables class data sharing
+                // and makes the JVM print a warning: turn it off explicitly
+                jvmArgs '-Xshare:off'
+            }
         }
     }
     lint {
@@ -125,7 +130,8 @@ dependencies {
 
     implementation 'com.jakewharton.timber:timber:4.7.1'
 
-    implementation 'ch.acra:acra:4.11.1'
+    implementation 'ch.acra:acra-core:5.13.1'
+    implementation 'ch.acra:acra-dialog:5.13.1'
 
     implementation 'io.reactivex.rxjava3:rxandroid:3.0.0'
 
