@@ -90,13 +90,14 @@ class WhatIfActivity : BaseActivity() {
         binding.web.addJavascriptInterface(object : Any() {
             @JavascriptInterface
             fun performClick(alt: String?) {
-                AlertDialog.Builder(this@WhatIfActivity).setMessage(alt).show()
+                // JavaScript interface methods run on a background thread
+                runOnUiThread { AlertDialog.Builder(this@WhatIfActivity).setMessage(alt).show() }
             }
         }, "img")
 
         binding.web.addJavascriptInterface(object : Any() {
             @JavascriptInterface
-            fun performClick(n: String) {
+            fun performClick(n: String) = runOnUiThread {
                 if (model.loadedArticle.value.number == 141 && n == "2") { //This footnote contains an image
                     AlertDialog.Builder(this@WhatIfActivity)
                         .setMessage("Here's an image which is great for annoying a few specific groups of people:")

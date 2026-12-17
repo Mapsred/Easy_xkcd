@@ -18,7 +18,6 @@ import androidx.core.text.HtmlCompat
 import androidx.core.view.MenuCompat
 import androidx.core.view.MenuProvider
 import androidx.fragment.app.Fragment
-import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.RecyclerView
 import androidx.viewpager2.widget.ViewPager2
@@ -69,7 +68,8 @@ abstract class ComicBrowserBaseFragment : Fragment(), MenuProvider {
     ): View? {
         _binding = PagerLayoutBinding.inflate(inflater, container, false)
 
-        requireActivity().addMenuProvider(this, viewLifecycleOwner, Lifecycle.State.RESUMED)
+        // Tied to the view so that pausing the activity does not rebuild the menu
+        requireActivity().addMenuProvider(this, viewLifecycleOwner)
 
         settings = AppSettings(requireActivity())
         sharedPrefs = SharedPrefManager(requireActivity())

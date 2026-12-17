@@ -219,8 +219,13 @@ class ArticleRepositoryImpl @Inject constructor(
         }
     }
 
-    override suspend fun getRedditThread(article: Article) =
+    override suspend fun getRedditThread(article: Article): Uri? = try {
         redditSearchApi.search(article.title)?.url?.let { Uri.parse(it) }
+    } catch (e: Exception) {
+        // Reddit may refuse the request (e.g. HTTP 403) or the device may be offline
+        Timber.e(e, "When getting reddit thread for $article")
+        null
+    }
 
     override suspend fun setFavorite(number: Int, favorite: Boolean) {
         articleDao.setFavorite(number, favorite)

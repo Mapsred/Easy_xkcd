@@ -14,7 +14,6 @@ import androidx.core.view.MenuCompat
 import androidx.core.view.MenuProvider
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
-import androidx.lifecycle.Lifecycle
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.google.android.material.floatingactionbutton.FloatingActionButton
@@ -63,7 +62,8 @@ class WhatIfOverviewFragment : Fragment(), MenuProvider {
     ): View {
         _binding = RecyclerLayoutBinding.inflate(inflater, container, false)
 
-        requireActivity().addMenuProvider(this, viewLifecycleOwner, Lifecycle.State.RESUMED)
+        // Tied to the view so that pausing the activity does not rebuild the menu
+        requireActivity().addMenuProvider(this, viewLifecycleOwner)
 
         adapter = OverviewAdapter(
             appTheme, settings, requireActivity(),
@@ -174,7 +174,7 @@ class WhatIfOverviewFragment : Fragment(), MenuProvider {
         MenuCompat.setGroupDividerEnabled(menu, true)
 
         model.hideRead.observe(viewLifecycleOwner) {
-            menu.findItem(R.id.action_hide_read).isChecked = it
+            menu.findItem(R.id.action_hide_read)?.isChecked = it
         }
 
         searchMenuItem = menu.findItem(R.id.action_search)
@@ -212,7 +212,7 @@ class WhatIfOverviewFragment : Fragment(), MenuProvider {
 
         model.onlyFavorites.observe(viewLifecycleOwner) {
             menu.findItem(R.id.action_favorite)
-                .setIcon(if (it) R.drawable.ic_favorite_on_24dp else R.drawable.ic_favorite_off_24dp)
+                ?.setIcon(if (it) R.drawable.ic_favorite_on_24dp else R.drawable.ic_favorite_off_24dp)
         }
     }
 
