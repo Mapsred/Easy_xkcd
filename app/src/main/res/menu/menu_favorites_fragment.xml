@@ -5,11 +5,13 @@
         <item android:id="@+id/action_favorite"
             android:title="@string/action_favorite_remove"
             app:showAsAction="ifRoom"
-            android:icon="@drawable/ic_favorite_on_24dp"/>
+            android:icon="@drawable/ic_favorite_on_24dp"
+            app:iconTint="?attr/toolbarIconColor"/>
 
         <item android:id="@+id/action_share"
             android:title="@string/action_share"
             android:icon="@drawable/ic_outline_share_24dp"
+            app:iconTint="?attr/toolbarIconColor"
             app:showAsAction="ifRoom" />
 
         <item android:id="@+id/action_trans"

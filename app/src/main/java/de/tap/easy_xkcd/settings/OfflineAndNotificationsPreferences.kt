@@ -10,12 +10,12 @@ import android.view.View
 import android.view.ViewGroup
 import androidx.activity.result.ActivityResultLauncher
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.appcompat.app.AlertDialog
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.viewModels
 import androidx.preference.ListPreference
 import androidx.preference.PreferenceFragmentCompat
 import androidx.preference.SwitchPreference
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.tap.xkcd_reader.R
 import dagger.hilt.android.AndroidEntryPoint
 import de.tap.easy_xkcd.utils.AppSettings
@@ -78,7 +78,7 @@ class OfflineNotificationsFragment : PreferenceFragmentCompat() {
                     viewModel.onOfflineModeEnabled()
                     false // Preference will only be set after all images have been downloaded
                 } else {
-                    AlertDialog.Builder(requireActivity())
+                    MaterialAlertDialogBuilder(requireActivity())
                         .setMessage(R.string.delete_offline_dialog)
                         .setNegativeButton(
                             R.string.dialog_cancel
@@ -124,7 +124,7 @@ class OfflineNotificationsFragment : PreferenceFragmentCompat() {
                     viewModel.onWhatIfOfflineModeEnabled()
                     false // Preference will only be set after all images have been downloaded
                 } else {
-                    AlertDialog.Builder(requireActivity())
+                    MaterialAlertDialogBuilder(requireActivity())
                         .setMessage(R.string.delete_offline_whatif_dialog)
                         .setNegativeButton(
                             R.string.dialog_cancel

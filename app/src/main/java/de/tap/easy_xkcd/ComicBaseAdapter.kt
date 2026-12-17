@@ -44,16 +44,7 @@ class ComicListViewHolder(view: View, appTheme: AppTheme) : ComicViewHolder(view
     override val altText: TextView? = null
 
     init {
-        if (appTheme.amoledThemeEnabled()) {
-            cv.setCardBackgroundColor(Color.BLACK)
-        } else if (appTheme.nightThemeEnabled) {
-            cv.setCardBackgroundColor(
-                ContextCompat.getColor(
-                    view.context,
-                    R.color.background_material_dark
-                )
-            )
-        }
+        appTheme.cardColor(view.context)?.let { cv.setCardBackgroundColor(it) }
     }
 }
 
@@ -206,7 +197,7 @@ abstract class ComicBaseAdapter<ViewHolder: ComicViewHolder>(
     private fun makeProgressDrawable() = CircularProgressDrawable(context).apply {
         strokeWidth = 5.0f
         centerRadius = 100.0f
-        setColorSchemeColors(if (appTheme.nightThemeEnabled) appTheme.accentColorNight else appTheme.accentColor)
+        setColorSchemeColors(appTheme.accentColor(context))
         start()
     }
 }

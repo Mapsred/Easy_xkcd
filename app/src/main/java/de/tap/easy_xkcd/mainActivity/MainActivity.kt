@@ -20,13 +20,15 @@ import androidx.activity.OnBackPressedCallback
 import androidx.activity.result.ActivityResultLauncher
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
-import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.widget.Toolbar
 import androidx.core.content.ContextCompat
+import androidx.core.view.updatePadding
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.FragmentTransaction
 import com.google.android.material.bottomappbar.BottomAppBar
 import com.google.android.material.bottomnavigation.BottomNavigationView
+import com.google.android.material.color.MaterialColors
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.navigation.NavigationBarView
 import com.tap.xkcd_reader.BuildConfig
 import com.tap.xkcd_reader.R
@@ -44,6 +46,7 @@ import de.tap.easy_xkcd.comicOverview.ComicOverviewViewModel
 import de.tap.easy_xkcd.settings.BaseSettingsActivity
 import de.tap.easy_xkcd.settings.SettingsActivity
 import de.tap.easy_xkcd.whatIfOverview.WhatIfOverviewFragment
+import de.tap.easy_xkcd.utils.ThemeMode
 import de.tap.easy_xkcd.utils.hideKeyboard
 import de.tap.easy_xkcd.utils.restartWithoutAnimation
 import de.tap.easy_xkcd.utils.showKeyboard
@@ -57,6 +60,7 @@ class MainActivity : BaseActivity() {
 
     private lateinit var bottomAppBar: BottomAppBar
     private lateinit var bottomNavigationView: BottomNavigationView
+    private var baseContentBottomMargin = -1
     private lateinit var toolbar: Toolbar
 
     private var fullscreenEnabled = false
@@ -315,37 +319,67 @@ class MainActivity : BaseActivity() {
 
     fun setupBottomAppBar() {
         bottomAppBar = binding.bottomAppBar
-        when {
-            appTheme.amoledThemeEnabled() -> {
-                bottomAppBar.backgroundTint = ColorStateList.valueOf(Color.BLACK)
-            }
-            appTheme.nightThemeEnabled -> {
-                bottomAppBar.backgroundTint = ColorStateList.valueOf(
-                    ContextCompat.getColor(this, R.color.background_material_dark)
-                )
-                toolbar.popupTheme = R.style.ThemeOverlay_AppCompat
-            }
-            else -> {
-                bottomAppBar.backgroundTint =
-                    ColorStateList.valueOf(appTheme.getPrimaryColor(false))
-            }
+        bottomAppBar.backgroundTint = ColorStateList.valueOf(appTheme.bottomBarColor(this))
+        if (appTheme.amoledThemeEnabled()) {
+            // Material 3 tints elevated surfaces, which would turn the black bar gray
+            bottomAppBar.elevation = 0f
+        }
+        if (appTheme.nightThemeEnabled && !appTheme.dynamicColors) {
+            toolbar.popupTheme = R.style.ThemeOverlay_Material3_Dark
         }
 
-        ColorStateList(
-            arrayOf(intArrayOf(android.R.attr.state_checked), intArrayOf(-android.R.attr.state_checked)),
-            intArrayOf(appTheme.accentColorNight, Color.WHITE)
-        ).let {
-            bottomNavigationView.itemIconTintList = it
-            bottomNavigationView.itemTextColor = it
+        val checked = intArrayOf(android.R.attr.state_checked)
+        val unchecked = intArrayOf(-android.R.attr.state_checked)
+        if (appTheme.dynamicColors) {
+            // Material 3 navigation bar: the selected item sits on a tonal pill
+            val color = { attr: Int -> MaterialColors.getColor(bottomNavigationView, attr) }
+            bottomNavigationView.itemActiveIndicatorColor =
+                ColorStateList.valueOf(color(com.google.android.material.R.attr.colorSecondaryContainer))
+            bottomNavigationView.itemIconTintList = ColorStateList(
+                arrayOf(checked, unchecked),
+                intArrayOf(
+                    color(com.google.android.material.R.attr.colorOnSecondaryContainer),
+                    color(com.google.android.material.R.attr.colorOnSurfaceVariant)
+                )
+            )
+            bottomNavigationView.itemTextColor = ColorStateList(
+                arrayOf(checked, unchecked),
+                intArrayOf(
+                    color(com.google.android.material.R.attr.colorOnSurface),
+                    color(com.google.android.material.R.attr.colorOnSurfaceVariant)
+                )
+            )
+        } else {
+            ColorStateList(
+                arrayOf(checked, unchecked),
+                intArrayOf(appTheme.accentColorNight, Color.WHITE)
+            ).let {
+                bottomNavigationView.itemIconTintList = it
+                bottomNavigationView.itemTextColor = it
+            }
         }
+    }
+
+    /** The bottom app bar extends under the navigation bar, as the content above it */
+    override fun applyBottomInset(navigationBar: Int, ime: Int): Boolean {
+        val params = binding.flContent.layoutParams as RelativeLayout.LayoutParams
+        if (baseContentBottomMargin < 0) baseContentBottomMargin = params.bottomMargin
+        // With the keyboard open, the whole content stays above it
+        val inset = if (ime > navigationBar) 0 else navigationBar
+        binding.bottomAppBar.updatePadding(bottom = inset)
+        if (!fullscreenEnabled) {
+            params.bottomMargin = baseContentBottomMargin + inset
+            binding.flContent.layoutParams = params
+        }
+        return ime <= navigationBar
     }
 
     override fun onCreateOptionsMenu(menu: Menu): Boolean {
         menuInflater.inflate(R.menu.menu_main, menu)
 
         menu.findItem(R.id.action_donate)?.isVisible = !settings.hideDonate
-        menu.findItem(R.id.action_night_mode)?.isChecked = appTheme.nightThemeEnabledIgnoreAutoNight()
-        menu.findItem(R.id.action_night_mode)?.isVisible = !appTheme.useSystemNightTheme()
+        menu.findItem(R.id.action_night_mode)?.isChecked = appTheme.nightThemeEnabled
+        menu.findItem(R.id.action_night_mode)?.isVisible = appTheme.themeMode != ThemeMode.SYSTEM
 
         val searchMenuItem = menu.findItem(R.id.action_search)
         val searchView = searchMenuItem?.actionView as SearchView?
@@ -420,7 +454,7 @@ class MainActivity : BaseActivity() {
             true
         }
         R.id.action_feedback -> {
-            AlertDialog.Builder(this)
+            MaterialAlertDialogBuilder(this)
                 .setItems(arrayOf("Email", "GitHub")) { _, i ->
                     when (i) {
                         0 -> {

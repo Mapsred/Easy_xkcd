@@ -10,7 +10,6 @@ import android.transition.TransitionInflater
 import android.view.*
 import android.widget.*
 import androidx.activity.addCallback
-import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.browser.customtabs.CustomTabColorSchemeParams
 import androidx.browser.customtabs.CustomTabsIntent
@@ -22,6 +21,7 @@ import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.RecyclerView
 import androidx.viewpager2.widget.ViewPager2
 import com.github.chrisbanes.photoview.PhotoView
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.snackbar.Snackbar
 import com.tap.xkcd_reader.R
 import com.tap.xkcd_reader.databinding.PagerLayoutBinding
@@ -293,7 +293,7 @@ abstract class ComicBrowserBaseFragment : Fragment(), MenuProvider {
     override fun onMenuItemSelected(menuItem: MenuItem) =
         when (menuItem.itemId) {
             R.id.action_share -> {
-                AlertDialog.Builder(requireContext()).setItems(R.array.share_dialog) { _, which ->
+                MaterialAlertDialogBuilder(requireContext()).setItems(R.array.share_dialog) { _, which ->
                     getDisplayedComic()?.let {
                         when (which) {
                             0 -> lifecycleScope.launch { shareComicImage(it) }
@@ -423,7 +423,7 @@ abstract class ComicBrowserBaseFragment : Fragment(), MenuProvider {
                 CustomTabsIntent.Builder()
                     .setDefaultColorSchemeParams(
                         CustomTabColorSchemeParams.Builder()
-                            .setToolbarColor(appTheme.getPrimaryColor(false))
+                            .setToolbarColor(appTheme.toolbarColor(requireActivity()))
                             .build()
                     )
                     .build(),
@@ -470,7 +470,7 @@ abstract class ComicBrowserBaseFragment : Fragment(), MenuProvider {
     protected fun showTranscript(comic: Comic) {
         lifecycleScope.launch {
             //TODO Show a progress bar while transcript is being downloaded
-            AlertDialog.Builder(requireContext())
+            MaterialAlertDialogBuilder(requireContext())
                 .setTitle(resources.getString(R.string.transcript))
                 .setMessage(model.getTranscript(comic))
                 .show()

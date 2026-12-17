@@ -3,8 +3,8 @@ package de.tap.easy_xkcd.acra
 import android.content.DialogInterface
 import android.os.Bundle
 import android.widget.EditText
-import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.tap.xkcd_reader.R
 import de.tap.easy_xkcd.utils.AppTheme
 import org.acra.dialog.CrashReportDialogHelper
@@ -27,7 +27,7 @@ class CrashReportActivity : AppCompatActivity(), DialogInterface.OnDismissListen
             return
         }
 
-        val dialog = AlertDialog.Builder(this)
+        val dialog = MaterialAlertDialogBuilder(this)
             .setTitle(R.string.crash_dialog_title)
             .setView(R.layout.crash_report_dialog)
             .setPositiveButton(R.string.crash_ok, this)

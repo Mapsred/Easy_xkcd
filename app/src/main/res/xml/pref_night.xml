@@ -1,25 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android">
-    <SwitchPreference
-        android:key="pref_night"
-        android:title="@string/pref_night" />
-
-    <SwitchPreference
-        android:key="pref_night_system"
-        android:title="@string/pref_night_system"
-        android:defaultValue="true" />
-
     <Preference
         android:key="pref_color_accent"
         android:title="@string/theme_accent_color"
         android:persistent="false"
         />
-
-    <SwitchPreference
-        android:key="pref_amoled"
-        android:title="@string/pref_amoled"
-        android:summary="@string/pref_amoled_sum"
-        android:defaultValue="false" />
 
     <SwitchPreference
         android:key="pref_invert"

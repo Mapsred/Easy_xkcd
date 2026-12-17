@@ -1,6 +1,5 @@
 package de.tap.easy_xkcd.settings
 
-import android.app.AlertDialog
 import android.content.Intent
 import android.os.Bundle
 import android.widget.TextView
@@ -10,6 +9,7 @@ import androidx.cardview.widget.CardView
 import androidx.core.content.ContextCompat
 import androidx.preference.Preference
 import androidx.preference.PreferenceFragmentCompat
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.tap.xkcd_reader.R
 import com.tap.xkcd_reader.databinding.ActivitySettingsBinding
 import dagger.hilt.android.AndroidEntryPoint
@@ -22,12 +22,15 @@ import javax.inject.Inject
 @AndroidEntryPoint
 open class BaseSettingsActivity constructor(
     private val fragment: PreferenceFragmentCompat
-) : BaseActivity() {
+) : BaseActivity(), PreferenceFragmentCompat.OnPreferenceDisplayDialogCallback {
     private lateinit var binding: ActivitySettingsBinding
 
     companion object {
         const val RESULT_RESTART_MAIN = 10
     }
+
+    override fun onPreferenceDisplayDialog(caller: PreferenceFragmentCompat, pref: Preference) =
+        showMaterialPreferenceDialog(caller, pref)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -37,9 +40,13 @@ open class BaseSettingsActivity constructor(
 
         setupToolbar(binding.toolbar.root)
 
-        supportFragmentManager.beginTransaction()
-            .replace(R.id.content_frame, fragment)
-            .commit()
+        // After a recreation the fragment manager restores the fragment and its dialogs:
+        // replacing it would leave an open preference dialog with a removed target fragment
+        if (savedInstanceState == null) {
+            supportFragmentManager.beginTransaction()
+                .replace(R.id.content_frame, fragment)
+                .commit()
+        }
     }
 }
 
@@ -65,7 +72,7 @@ abstract class BasePreferenceFragment : PreferenceFragmentCompat() {
         val dialog = activity?.layoutInflater?.inflate(R.layout.color_chooser, null)?.apply {
             findViewById<TextView>(R.id.title)?.apply {
                 text = resources.getString(titleId)
-                setBackgroundColor(appTheme.getPrimaryColor(false))
+                setBackgroundColor(appTheme.toolbarColor(requireActivity()))
             }
 
 
@@ -86,7 +93,7 @@ abstract class BasePreferenceFragment : PreferenceFragmentCompat() {
             setSelectedColor(initialColor)
         }
 
-        val alterDialog = AlertDialog.Builder(activity)
+        val alterDialog = MaterialAlertDialogBuilder(requireActivity())
             .setView(dialog)
             .show()
 

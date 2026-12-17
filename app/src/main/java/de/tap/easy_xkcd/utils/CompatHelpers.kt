@@ -16,6 +16,7 @@ import androidx.appcompat.app.AlertDialog
 import androidx.core.content.ContextCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 
 fun Context.vibrate(milliseconds: Long) {
     val vibrator = ContextCompat.getSystemService(this, Vibrator::class.java) ?: return
@@ -65,7 +66,7 @@ class ProgressDialog(context: Context, horizontal: Boolean = true) {
         ProgressBar(context)
     }
 
-    private val dialog: AlertDialog = AlertDialog.Builder(context)
+    private val dialog: AlertDialog = MaterialAlertDialogBuilder(context)
         .setView(FrameLayout(context).apply {
             val padding = (24 * context.resources.displayMetrics.density).toInt()
             setPadding(padding, padding / 2, padding, padding / 2)

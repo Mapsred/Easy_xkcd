@@ -6,12 +6,14 @@
         <item android:id="@+id/action_share"
             android:title="@string/action_share_article"
             android:icon="@drawable/ic_outline_share_24dp"
+            app:iconTint="?attr/toolbarIconColor"
             app:showAsAction="ifRoom" />
 
         <item android:id="@+id/action_favorite"
             android:title="@string/action_favorite"
             app:showAsAction="ifRoom"
-            android:icon="@drawable/ic_favorite_off_24dp"/>
+            android:icon="@drawable/ic_favorite_off_24dp"
+            app:iconTint="?attr/toolbarIconColor"/>
 
         <item android:id="@+id/action_browser"
             android:title="@string/action_browser"
@@ -25,12 +27,14 @@
         <item android:id="@+id/action_back"
             android:title="@string/action_previous_article"
             android:icon="@drawable/ic_outline_navigate_before_24dp"
+            app:iconTint="?attr/toolbarIconColor"
             app:showAsAction="always" />
 
         <item android:id="@+id/action_next"
             android:title="@string/action_next_article"
             app:showAsAction="always"
-            android:icon="@drawable/ic_outline_navigate_next_24dp"/>
+            android:icon="@drawable/ic_outline_navigate_next_24dp"
+            app:iconTint="?attr/toolbarIconColor"/>
 
         <item android:id="@+id/action_swipe"
             android:title="@string/action_swipe"

@@ -1,7 +1,6 @@
 package de.tap.easy_xkcd.comicBrowsing
 
 import android.app.Activity
-import android.app.AlertDialog
 import android.content.Intent
 import android.os.Bundle
 import android.view.*
@@ -10,6 +9,7 @@ import androidx.activity.result.ActivityResultLauncher
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.fragment.app.viewModels
 import androidx.recyclerview.widget.DiffUtil
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.floatingactionbutton.FloatingActionButton
 import com.tap.xkcd_reader.R
 import dagger.hilt.android.AndroidEntryPoint
@@ -125,7 +125,7 @@ class FavoritesFragment : ComicBrowserBaseFragment() {
                 true
             }
             R.id.export_import_favorites -> {
-                AlertDialog.Builder(activity).setItems(
+                MaterialAlertDialogBuilder(requireActivity()).setItems(
                     R.array.export_import_dialog
                 ) { _, which ->
                     when (which) {

@@ -29,8 +29,10 @@ abstract class BaseActivity : AppCompatActivity() {
         sharedPrefs = SharedPrefManager(this)
         appTheme = AppTheme(this)
         settings = AppSettings(this)
-        setTheme(appTheme.theme)
-        if (appTheme.amoledThemeEnabled()) {
+        appTheme.applyTo(this)
+        if (appTheme.dynamicColors) {
+            // The window background follows the dynamic colors of the theme
+        } else if (appTheme.amoledThemeEnabled()) {
             window.decorView.setBackgroundColor(Color.BLACK)
         } else if (appTheme.nightThemeEnabled) {
             window.decorView.setBackgroundColor(
@@ -51,7 +53,7 @@ abstract class BaseActivity : AppCompatActivity() {
      * Sets up the colors of toolbar, status bar and nav drawer
      */
     protected fun setupToolbar(toolbar: Toolbar) {
-        val color = appTheme.getPrimaryColor(false)
+        val color = appTheme.toolbarColor(this)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             setTaskDescription(
                 TaskDescription.Builder()
@@ -67,16 +69,31 @@ abstract class BaseActivity : AppCompatActivity() {
         }
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.VANILLA_ICE_CREAM) {
             // Since Android 15 the app is drawn edge-to-edge and system bar colors are ignored
-            @Suppress("DEPRECATION")
-            if (settings.colorNavbar) window.navigationBarColor = appTheme.primaryColorDark
-            @Suppress("DEPRECATION")
-            window.statusBarColor = appTheme.primaryColorDark
+            if (appTheme.dynamicColors) {
+                @Suppress("DEPRECATION")
+                window.statusBarColor = color
+                @Suppress("DEPRECATION")
+                window.navigationBarColor = navigationBarColor()
+            } else {
+                @Suppress("DEPRECATION")
+                if (settings.colorNavbar) window.navigationBarColor = appTheme.primaryColorDark
+                @Suppress("DEPRECATION")
+                window.statusBarColor = appTheme.primaryColorDark
+            }
+        }
+        WindowCompat.getInsetsController(window, window.decorView).apply {
+            isAppearanceLightStatusBars = appTheme.lightSystemBars
+            isAppearanceLightNavigationBars = appTheme.lightSystemBars
+        }
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q && appTheme.dynamicColors) {
+            // Show the color drawn under the navigation buttons instead of a translucent scrim
+            window.isNavigationBarContrastEnforced = false
         }
         setSupportActionBar(toolbar)
         supportActionBar?.setDisplayHomeAsUpEnabled(true)
         applySystemBarInsets(toolbar)
-        toolbar.setBackgroundColor(appTheme.getPrimaryColor(false))
-        if (appTheme.amoledThemeEnabled()) {
+        toolbar.setBackgroundColor(color)
+        if (appTheme.amoledThemeEnabled() && !appTheme.dynamicColors) {
             toolbar.popupTheme = R.style.ThemeOverlay_AmoledBackground
         }
     }
@@ -90,10 +107,6 @@ abstract class BaseActivity : AppCompatActivity() {
         val content = findViewById<View>(android.R.id.content) ?: return
         val baseToolbarHeight = toolbar.layoutParams?.height ?: 0
         val baseToolbarPaddingTop = toolbar.paddingTop
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.VANILLA_ICE_CREAM) {
-            WindowCompat.getInsetsController(window, window.decorView)
-                .isAppearanceLightStatusBars = false
-        }
         ViewCompat.setOnApplyWindowInsetsListener(content) { view, insets ->
             val bars = insets.getInsets(
                 WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout()
@@ -102,7 +115,7 @@ abstract class BaseActivity : AppCompatActivity() {
             view.updatePadding(
                 left = bars.left,
                 right = bars.right,
-                bottom = maxOf(bars.bottom, ime.bottom)
+                bottom = if (applyBottomInset(bars.bottom, ime.bottom)) 0 else maxOf(bars.bottom, ime.bottom)
             )
             toolbar.updatePadding(top = baseToolbarPaddingTop + bars.top)
             if (baseToolbarHeight > 0) {
@@ -112,6 +125,16 @@ abstract class BaseActivity : AppCompatActivity() {
         }
         ViewCompat.requestApplyInsets(content)
     }
+
+    /**
+     * Lets an activity draw its own views under the navigation bar, e.g. a bottom bar.
+     * Returns true if it handled the bottom insets, false to keep the content above them.
+     */
+    protected open fun applyBottomInset(navigationBar: Int, ime: Int) = false
+
+    /** Color drawn under the navigation bar before Android 15 when using dynamic colors */
+    protected open fun navigationBarColor(): Int =
+        com.google.android.material.color.MaterialColors.getColor(this, android.R.attr.colorBackground, Color.BLACK)
 
     //Useful for when starting a Async Task that would be leaked by screen rotation
     fun lockRotation() {

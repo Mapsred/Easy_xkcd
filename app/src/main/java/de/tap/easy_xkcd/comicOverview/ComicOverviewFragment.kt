@@ -6,7 +6,6 @@ import android.transition.Transition
 import android.transition.TransitionInflater
 import android.view.*
 import android.widget.ImageView
-import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import androidx.core.view.MenuProvider
@@ -14,6 +13,7 @@ import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.*
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.floatingactionbutton.FloatingActionButton
 import com.tap.xkcd_reader.R
 import com.tap.xkcd_reader.databinding.RecyclerLayoutBinding
@@ -256,7 +256,7 @@ class ComicOverviewFragment : Fragment(), MenuProvider {
 
     override fun onMenuItemSelected(menuItem: MenuItem) = when (menuItem.itemId) {
         R.id.action_overview_style -> {
-            AlertDialog.Builder(requireContext()).setTitle(R.string.overview_style_title)
+            MaterialAlertDialogBuilder(requireContext()).setTitle(R.string.overview_style_title)
                 .setSingleChoiceItems(
                     R.array.overview_style, sharedPrefs.overviewStyle
                 ) { dialogInterface, i ->
@@ -368,7 +368,7 @@ class ComicOverviewFragment : Fragment(), MenuProvider {
             view.setOnLongClickListener {
                 view
                 comics[recyclerView.getChildAdapterPosition(view)].comic?.let { comic ->
-                    AlertDialog.Builder(requireActivity()).setItems(
+                    MaterialAlertDialogBuilder(requireActivity()).setItems(
                         if (comic.read) R.array.card_long_click_remove else R.array.card_long_click
                     ) { dialog, i ->
                         when (i) {
@@ -398,7 +398,7 @@ class ComicOverviewFragment : Fragment(), MenuProvider {
                 val markAsRead = (comic.comic?.read == true && !sharedPrefs.showOnlyFavsInOverview)
                 setTextColor(
                     when {
-                        comic.number == model.bookmark.value -> appTheme.accentColor
+                        comic.number == model.bookmark.value -> appTheme.accentColor(context)
                         markAsRead xor appTheme.nightThemeEnabled -> ContextCompat.getColor(
                             context, R.color.Read
                         )

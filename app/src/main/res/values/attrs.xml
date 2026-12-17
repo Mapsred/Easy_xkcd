@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Theme overlay of the toolbars: light icons on a colored toolbar, or surface colors with dynamic colors -->
+    <attr name="toolbarThemeOverlay" format="reference" />
+    <!-- Theme of the toolbar overflow menus -->
+    <attr name="toolbarPopupThemeOverlay" format="reference" />
+    <!-- Tint of the toolbar menu icons -->
+    <attr name="toolbarIconColor" format="color" />
+</resources>

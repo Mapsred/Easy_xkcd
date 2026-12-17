@@ -46,7 +46,7 @@
 
     <com.google.android.material.bottomappbar.BottomAppBar
         android:id="@+id/bottomAppBar"
-        style="@style/Widget.MaterialComponents.BottomAppBar"
+        style="@style/Widget.Material3.BottomAppBar"
         android:layout_width="match_parent"
 
         android:layout_height="wrap_content"
@@ -56,7 +56,9 @@
 
         app:contentInsetRight="0dp"
         app:contentInsetStart="0dp"
-        app:elevation="4dp">
+        app:elevation="4dp"
+        app:fabAlignmentMode="center"
+        app:fabAnchorMode="cradle">
 
         <com.google.android.material.bottomnavigation.BottomNavigationView
             android:id="@+id/bottomNavigationView"
@@ -67,6 +69,7 @@
             android:layout_marginEnd="0dp"
             android:background="@android:color/transparent"
             app:elevation="0dp"
+            app:itemActiveIndicatorStyle="@style/BottomNavigationActiveIndicator"
             app:labelVisibilityMode="labeled"
             app:menu="@menu/menu_bottom_navigation" />
     </com.google.android.material.bottomappbar.BottomAppBar>
@@ -78,6 +81,7 @@
         android:src="@drawable/ic_outline_shuffle_24dp"
         app:elevation="4dp"
         app:fabSize="normal"
+        app:shapeAppearanceOverlay="@style/ShapeAppearance.Material3.Corner.Full"
         app:layout_anchor="@id/bottomAppBar" />
 </androidx.coordinatorlayout.widget.CoordinatorLayout>
 
