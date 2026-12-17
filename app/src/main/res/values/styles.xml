@@ -13,301 +13,379 @@
   ~ See the License for the specific language governing permissions and
   ~ limitations under the License.
   -->
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
+
+    <!-- Material 3 themes. The toolbar and system bar colors are set at runtime (see BaseActivity),
+         the accent color selected by the user becomes the Material 3 primary color. -->
 
     <!-- Standard themes -->
 
-    <style name="DefaultTheme" parent="Theme.MaterialComponents.Light.NoActionBar.Bridge">
+    <style name="DefaultTheme" parent="Theme.Material3.Light.NoActionBar">
         <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/black</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowLightNavigationBar" tools:targetApi="27">false</item>
         <item name="android:windowContentTransitions">true</item>
+        <item name="toolbarThemeOverlay">@style/ThemeOverlay.Material3.Dark.ActionBar</item>
+        <item name="toolbarPopupThemeOverlay">@style/ThemeOverlay.Material3.Light</item>
+        <item name="toolbarIconColor">@android:color/white</item>
     </style>
 
     <style name="RedTheme" parent="DefaultTheme">
-        <item name="colorAccent">@color/AccentRed</item>
-        <item name="alertDialogTheme">@style/AlertDialogRed</item>
-    </style>
-
-    <style name="AlertDialogRed" parent="Theme.AppCompat.Light.Dialog.Alert">
+        <item name="colorPrimary">@color/AccentRed</item>
+        <item name="colorOnPrimary">@android:color/white</item>
+        <item name="colorPrimaryContainer">@color/AccentRed</item>
+        <item name="colorOnPrimaryContainer">@android:color/white</item>
+        <item name="colorSecondary">@color/AccentRed</item>
+        <item name="colorOnSecondary">@android:color/white</item>
         <item name="colorAccent">@color/AccentRed</item>
     </style>
 
     <style name="PurpleTheme" parent="DefaultTheme">
-        <item name="colorAccent">@color/AccentPurple</item>
-        <item name="alertDialogTheme">@style/AlertDialogPurple</item>
-    </style>
-
-    <style name="AlertDialogPurple" parent="Theme.AppCompat.Light.Dialog.Alert">
+        <item name="colorPrimary">@color/AccentPurple</item>
+        <item name="colorOnPrimary">@android:color/white</item>
+        <item name="colorPrimaryContainer">@color/AccentPurple</item>
+        <item name="colorOnPrimaryContainer">@android:color/white</item>
+        <item name="colorSecondary">@color/AccentPurple</item>
+        <item name="colorOnSecondary">@android:color/white</item>
         <item name="colorAccent">@color/AccentPurple</item>
     </style>
 
     <style name="DeepPurpleTheme" parent="DefaultTheme">
-        <item name="colorAccent">@color/AccentDeepPurple</item>
-        <item name="alertDialogTheme">@style/AlertDialogDeepPurple</item>
-    </style>
-
-    <style name="AlertDialogDeepPurple" parent="Theme.AppCompat.Light.Dialog.Alert">
+        <item name="colorPrimary">@color/AccentDeepPurple</item>
+        <item name="colorOnPrimary">@android:color/white</item>
+        <item name="colorPrimaryContainer">@color/AccentDeepPurple</item>
+        <item name="colorOnPrimaryContainer">@android:color/white</item>
+        <item name="colorSecondary">@color/AccentDeepPurple</item>
+        <item name="colorOnSecondary">@android:color/white</item>
         <item name="colorAccent">@color/AccentDeepPurple</item>
     </style>
 
     <style name="IndigoTheme" parent="DefaultTheme">
-        <item name="colorAccent">@color/AccentIndigo</item>
-        <item name="alertDialogTheme">@style/AlertDialogIndigo</item>
-    </style>
-
-    <style name="AlertDialogIndigo" parent="Theme.AppCompat.Light.Dialog.Alert">
+        <item name="colorPrimary">@color/AccentIndigo</item>
+        <item name="colorOnPrimary">@android:color/white</item>
+        <item name="colorPrimaryContainer">@color/AccentIndigo</item>
+        <item name="colorOnPrimaryContainer">@android:color/white</item>
+        <item name="colorSecondary">@color/AccentIndigo</item>
+        <item name="colorOnSecondary">@android:color/white</item>
         <item name="colorAccent">@color/AccentIndigo</item>
     </style>
 
     <style name="BlueTheme" parent="DefaultTheme">
-        <item name="colorAccent">@color/AccentBlue</item>
-        <item name="alertDialogTheme">@style/AlertDialogBlue</item>
-    </style>
-
-    <style name="AlertDialogBlue" parent="Theme.AppCompat.Light.Dialog.Alert">
+        <item name="colorPrimary">@color/AccentBlue</item>
+        <item name="colorOnPrimary">@android:color/white</item>
+        <item name="colorPrimaryContainer">@color/AccentBlue</item>
+        <item name="colorOnPrimaryContainer">@android:color/white</item>
+        <item name="colorSecondary">@color/AccentBlue</item>
+        <item name="colorOnSecondary">@android:color/white</item>
         <item name="colorAccent">@color/AccentBlue</item>
     </style>
 
     <style name="LightBlueTheme" parent="DefaultTheme">
+        <item name="colorPrimary">@color/AccentLightBlue</item>
+        <item name="colorOnPrimary">@android:color/black</item>
+        <item name="colorPrimaryContainer">@color/AccentLightBlue</item>
+        <item name="colorOnPrimaryContainer">@android:color/black</item>
+        <item name="colorSecondary">@color/AccentLightBlue</item>
+        <item name="colorOnSecondary">@android:color/black</item>
         <item name="colorAccent">@color/AccentLightBlue</item>
-        <item name="alertDialogTheme">@style/AlertDialogLightBlue</item>
-    </style>
-
-    <style name="AlertDialogLightBlue" parent="Theme.AppCompat.Light.Dialog.Alert">
-        <item name="colorAccent">@color/AccentBlue</item>
     </style>
 
     <style name="CyanTheme" parent="DefaultTheme">
-        <item name="colorAccent">@color/AccentCyan</item>
-        <item name="alertDialogTheme">@style/AlertDialogCyan</item>
-    </style>
-
-    <style name="AlertDialogCyan" parent="Theme.AppCompat.Light.Dialog.Alert">
+        <item name="colorPrimary">@color/AccentCyan</item>
+        <item name="colorOnPrimary">@android:color/black</item>
+        <item name="colorPrimaryContainer">@color/AccentCyan</item>
+        <item name="colorOnPrimaryContainer">@android:color/black</item>
+        <item name="colorSecondary">@color/AccentCyan</item>
+        <item name="colorOnSecondary">@android:color/black</item>
         <item name="colorAccent">@color/AccentCyan</item>
     </style>
 
     <style name="TealTheme" parent="DefaultTheme">
-        <item name="colorAccent">@color/AccentTeal</item>
-        <item name="alertDialogTheme">@style/AlertDialogTeal</item>
-    </style>
-
-    <style name="AlertDialogTeal" parent="Theme.AppCompat.Light.Dialog.Alert">
+        <item name="colorPrimary">@color/AccentTeal</item>
+        <item name="colorOnPrimary">@android:color/white</item>
+        <item name="colorPrimaryContainer">@color/AccentTeal</item>
+        <item name="colorOnPrimaryContainer">@android:color/white</item>
+        <item name="colorSecondary">@color/AccentTeal</item>
+        <item name="colorOnSecondary">@android:color/white</item>
         <item name="colorAccent">@color/AccentTeal</item>
     </style>
 
     <style name="GreenTheme" parent="DefaultTheme">
-        <item name="colorAccent">@color/AccentGreen</item>
-        <item name="alertDialogTheme">@style/AlertDialogGreen</item>
-    </style>
-
-    <style name="AlertDialogGreen" parent="Theme.AppCompat.Light.Dialog.Alert">
+        <item name="colorPrimary">@color/AccentGreen</item>
+        <item name="colorOnPrimary">@android:color/white</item>
+        <item name="colorPrimaryContainer">@color/AccentGreen</item>
+        <item name="colorOnPrimaryContainer">@android:color/white</item>
+        <item name="colorSecondary">@color/AccentGreen</item>
+        <item name="colorOnSecondary">@android:color/white</item>
         <item name="colorAccent">@color/AccentGreen</item>
     </style>
 
     <style name="LightGreenTheme" parent="DefaultTheme">
-        <item name="colorAccent">@color/AccentLightGreen</item>
-        <item name="alertDialogTheme">@style/AlertDialogLightGreen</item>
-    </style>
-
-    <style name="AlertDialogLightGreen" parent="Theme.AppCompat.Light.Dialog.Alert">
+        <item name="colorPrimary">@color/AccentLightGreen</item>
+        <item name="colorOnPrimary">@android:color/black</item>
+        <item name="colorPrimaryContainer">@color/AccentLightGreen</item>
+        <item name="colorOnPrimaryContainer">@android:color/black</item>
+        <item name="colorSecondary">@color/AccentLightGreen</item>
+        <item name="colorOnSecondary">@android:color/black</item>
         <item name="colorAccent">@color/AccentLightGreen</item>
     </style>
 
     <style name="LimeTheme" parent="DefaultTheme">
-        <item name="colorAccent">@color/AccentLime</item>
-        <item name="alertDialogTheme">@style/AlertDialogLime</item>
-    </style>
-
-    <style name="AlertDialogLime" parent="Theme.AppCompat.Light.Dialog.Alert">
+        <item name="colorPrimary">@color/AccentLime</item>
+        <item name="colorOnPrimary">@android:color/black</item>
+        <item name="colorPrimaryContainer">@color/AccentLime</item>
+        <item name="colorOnPrimaryContainer">@android:color/black</item>
+        <item name="colorSecondary">@color/AccentLime</item>
+        <item name="colorOnSecondary">@android:color/black</item>
         <item name="colorAccent">@color/AccentLime</item>
     </style>
 
     <style name="YellowTheme" parent="DefaultTheme">
-        <item name="colorAccent">@color/AccentYellow</item>
-        <item name="alertDialogTheme">@style/AlertDialogYellow</item>
-    </style>
-
-    <style name="AlertDialogYellow" parent="Theme.AppCompat.Light.Dialog.Alert">
+        <item name="colorPrimary">@color/AccentYellow</item>
+        <item name="colorOnPrimary">@android:color/black</item>
+        <item name="colorPrimaryContainer">@color/AccentYellow</item>
+        <item name="colorOnPrimaryContainer">@android:color/black</item>
+        <item name="colorSecondary">@color/AccentYellow</item>
+        <item name="colorOnSecondary">@android:color/black</item>
         <item name="colorAccent">@color/AccentYellow</item>
     </style>
 
     <style name="AmberTheme" parent="DefaultTheme">
-        <item name="colorAccent">@color/AccentAmber</item>
-        <item name="alertDialogTheme">@style/AlertDialogAmber</item>
-    </style>
-
-    <style name="AlertDialogAmber" parent="Theme.AppCompat.Light.Dialog.Alert">
+        <item name="colorPrimary">@color/AccentAmber</item>
+        <item name="colorOnPrimary">@android:color/black</item>
+        <item name="colorPrimaryContainer">@color/AccentAmber</item>
+        <item name="colorOnPrimaryContainer">@android:color/black</item>
+        <item name="colorSecondary">@color/AccentAmber</item>
+        <item name="colorOnSecondary">@android:color/black</item>
         <item name="colorAccent">@color/AccentAmber</item>
     </style>
 
     <style name="OrangeTheme" parent="DefaultTheme">
-        <item name="colorAccent">@color/AccentOrange</item>
-        <item name="alertDialogTheme">@style/AlertDialogOrange</item>
-    </style>
-
-    <style name="AlertDialogOrange" parent="Theme.AppCompat.Light.Dialog.Alert">
+        <item name="colorPrimary">@color/AccentOrange</item>
+        <item name="colorOnPrimary">@android:color/black</item>
+        <item name="colorPrimaryContainer">@color/AccentOrange</item>
+        <item name="colorOnPrimaryContainer">@android:color/black</item>
+        <item name="colorSecondary">@color/AccentOrange</item>
+        <item name="colorOnSecondary">@android:color/black</item>
         <item name="colorAccent">@color/AccentOrange</item>
     </style>
 
     <style name="DeepOrangeTheme" parent="DefaultTheme">
-        <item name="colorAccent">@color/AccentDeepOrange</item>
-        <item name="alertDialogTheme">@style/AlertDialogDeepOrange</item>
-    </style>
-
-    <style name="AlertDialogDeepOrange" parent="Theme.AppCompat.Light.Dialog.Alert">
+        <item name="colorPrimary">@color/AccentDeepOrange</item>
+        <item name="colorOnPrimary">@android:color/white</item>
+        <item name="colorPrimaryContainer">@color/AccentDeepOrange</item>
+        <item name="colorOnPrimaryContainer">@android:color/white</item>
+        <item name="colorSecondary">@color/AccentDeepOrange</item>
+        <item name="colorOnSecondary">@android:color/white</item>
         <item name="colorAccent">@color/AccentDeepOrange</item>
     </style>
 
     <!-- Night themes -->
 
-    <style name="DefaultNightTheme" parent="Theme.AppCompat.NoActionBar">
+    <style name="DefaultNightTheme" parent="Theme.Material3.Dark.NoActionBar">
         <item name="android:windowDrawsSystemBarBackgrounds">true</item>
         <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/black</item>
         <item name="android:windowContentTransitions">true</item>
+        <item name="toolbarThemeOverlay">@style/ThemeOverlay.Material3.Dark.ActionBar</item>
+        <item name="toolbarPopupThemeOverlay">@style/ThemeOverlay.Material3.Dark</item>
+        <item name="toolbarIconColor">@android:color/white</item>
     </style>
 
     <style name="RedNightTheme" parent="DefaultNightTheme">
-        <item name="colorAccent">@color/AccentRed</item>
-        <item name="alertDialogTheme">@style/AlertDialogNightRed</item>
-    </style>
-
-    <style name="AlertDialogNightRed" parent="Theme.AppCompat.Dialog.Alert">
+        <item name="colorPrimary">@color/AccentRed</item>
+        <item name="colorOnPrimary">@android:color/white</item>
+        <item name="colorPrimaryContainer">@color/AccentRed</item>
+        <item name="colorOnPrimaryContainer">@android:color/white</item>
+        <item name="colorSecondary">@color/AccentRed</item>
+        <item name="colorOnSecondary">@android:color/white</item>
         <item name="colorAccent">@color/AccentRed</item>
     </style>
 
     <style name="PurpleNightTheme" parent="DefaultNightTheme">
-        <item name="colorAccent">@color/AccentPurple</item>
-        <item name="alertDialogTheme">@style/AlertDialogNightPurple</item>
-    </style>
-
-    <style name="AlertDialogNightPurple" parent="Theme.AppCompat.Dialog.Alert">
+        <item name="colorPrimary">@color/AccentPurple</item>
+        <item name="colorOnPrimary">@android:color/white</item>
+        <item name="colorPrimaryContainer">@color/AccentPurple</item>
+        <item name="colorOnPrimaryContainer">@android:color/white</item>
+        <item name="colorSecondary">@color/AccentPurple</item>
+        <item name="colorOnSecondary">@android:color/white</item>
         <item name="colorAccent">@color/AccentPurple</item>
     </style>
 
     <style name="DeepPurpleNightTheme" parent="DefaultNightTheme">
-        <item name="colorAccent">@color/AccentDeepPurple</item>
-        <item name="alertDialogTheme">@style/AlertDialogNightDeepPurple</item>
-    </style>
-
-    <style name="AlertDialogNightDeepPurple" parent="Theme.AppCompat.Dialog.Alert">
+        <item name="colorPrimary">@color/AccentDeepPurple</item>
+        <item name="colorOnPrimary">@android:color/white</item>
+        <item name="colorPrimaryContainer">@color/AccentDeepPurple</item>
+        <item name="colorOnPrimaryContainer">@android:color/white</item>
+        <item name="colorSecondary">@color/AccentDeepPurple</item>
+        <item name="colorOnSecondary">@android:color/white</item>
         <item name="colorAccent">@color/AccentDeepPurple</item>
     </style>
 
     <style name="IndigoNightTheme" parent="DefaultNightTheme">
-        <item name="colorAccent">@color/AccentIndigo</item>
-        <item name="alertDialogTheme">@style/AlertDialogNightIndigo</item>
-    </style>
-
-    <style name="AlertDialogNightIndigo" parent="Theme.AppCompat.Dialog.Alert">
+        <item name="colorPrimary">@color/AccentIndigo</item>
+        <item name="colorOnPrimary">@android:color/white</item>
+        <item name="colorPrimaryContainer">@color/AccentIndigo</item>
+        <item name="colorOnPrimaryContainer">@android:color/white</item>
+        <item name="colorSecondary">@color/AccentIndigo</item>
+        <item name="colorOnSecondary">@android:color/white</item>
         <item name="colorAccent">@color/AccentIndigo</item>
     </style>
 
     <style name="BlueNightTheme" parent="DefaultNightTheme">
-        <item name="colorAccent">@color/AccentBlue</item>
-        <item name="alertDialogTheme">@style/AlertDialogNightBlue</item>
-    </style>
-
-    <style name="AlertDialogNightBlue" parent="Theme.AppCompat.Dialog.Alert">
+        <item name="colorPrimary">@color/AccentBlue</item>
+        <item name="colorOnPrimary">@android:color/white</item>
+        <item name="colorPrimaryContainer">@color/AccentBlue</item>
+        <item name="colorOnPrimaryContainer">@android:color/white</item>
+        <item name="colorSecondary">@color/AccentBlue</item>
+        <item name="colorOnSecondary">@android:color/white</item>
         <item name="colorAccent">@color/AccentBlue</item>
     </style>
 
     <style name="LightBlueNightTheme" parent="DefaultNightTheme">
+        <item name="colorPrimary">@color/AccentLightBlue</item>
+        <item name="colorOnPrimary">@android:color/black</item>
+        <item name="colorPrimaryContainer">@color/AccentLightBlue</item>
+        <item name="colorOnPrimaryContainer">@android:color/black</item>
+        <item name="colorSecondary">@color/AccentLightBlue</item>
+        <item name="colorOnSecondary">@android:color/black</item>
         <item name="colorAccent">@color/AccentLightBlue</item>
-        <item name="alertDialogTheme">@style/AlertDialogNightLightBlue</item>
-    </style>
-
-    <style name="AlertDialogNightLightBlue" parent="Theme.AppCompat.Dialog.Alert">
-        <item name="colorAccent">@color/AccentBlue</item>
     </style>
 
     <style name="CyanNightTheme" parent="DefaultNightTheme">
-        <item name="colorAccent">@color/AccentCyan</item>
-        <item name="alertDialogTheme">@style/AlertDialogNightCyan</item>
-    </style>
-
-    <style name="AlertDialogNightCyan" parent="Theme.AppCompat.Dialog.Alert">
+        <item name="colorPrimary">@color/AccentCyan</item>
+        <item name="colorOnPrimary">@android:color/black</item>
+        <item name="colorPrimaryContainer">@color/AccentCyan</item>
+        <item name="colorOnPrimaryContainer">@android:color/black</item>
+        <item name="colorSecondary">@color/AccentCyan</item>
+        <item name="colorOnSecondary">@android:color/black</item>
         <item name="colorAccent">@color/AccentCyan</item>
     </style>
 
     <style name="TealNightTheme" parent="DefaultNightTheme">
-        <item name="colorAccent">@color/AccentTeal</item>
-        <item name="alertDialogTheme">@style/AlertDialogNightTeal</item>
-    </style>
-
-    <style name="AlertDialogNightTeal" parent="Theme.AppCompat.Dialog.Alert">
+        <item name="colorPrimary">@color/AccentTeal</item>
+        <item name="colorOnPrimary">@android:color/white</item>
+        <item name="colorPrimaryContainer">@color/AccentTeal</item>
+        <item name="colorOnPrimaryContainer">@android:color/white</item>
+        <item name="colorSecondary">@color/AccentTeal</item>
+        <item name="colorOnSecondary">@android:color/white</item>
         <item name="colorAccent">@color/AccentTeal</item>
     </style>
 
     <style name="GreenNightTheme" parent="DefaultNightTheme">
-        <item name="colorAccent">@color/AccentGreen</item>
-        <item name="alertDialogTheme">@style/AlertDialogNightGreen</item>
-    </style>
-
-    <style name="AlertDialogNightGreen" parent="Theme.AppCompat.Dialog.Alert">
+        <item name="colorPrimary">@color/AccentGreen</item>
+        <item name="colorOnPrimary">@android:color/white</item>
+        <item name="colorPrimaryContainer">@color/AccentGreen</item>
+        <item name="colorOnPrimaryContainer">@android:color/white</item>
+        <item name="colorSecondary">@color/AccentGreen</item>
+        <item name="colorOnSecondary">@android:color/white</item>
         <item name="colorAccent">@color/AccentGreen</item>
     </style>
 
     <style name="LightGreenNightTheme" parent="DefaultNightTheme">
-        <item name="colorAccent">@color/AccentLightGreen</item>
-        <item name="alertDialogTheme">@style/AlertDialogNightLightGreen</item>
-    </style>
-
-    <style name="AlertDialogNightLightGreen" parent="Theme.AppCompat.Dialog.Alert">
+        <item name="colorPrimary">@color/AccentLightGreen</item>
+        <item name="colorOnPrimary">@android:color/black</item>
+        <item name="colorPrimaryContainer">@color/AccentLightGreen</item>
+        <item name="colorOnPrimaryContainer">@android:color/black</item>
+        <item name="colorSecondary">@color/AccentLightGreen</item>
+        <item name="colorOnSecondary">@android:color/black</item>
         <item name="colorAccent">@color/AccentLightGreen</item>
     </style>
 
     <style name="LimeNightTheme" parent="DefaultNightTheme">
-        <item name="colorAccent">@color/AccentLime</item>
-        <item name="alertDialogTheme">@style/AlertDialogNightLime</item>
-    </style>
-
-    <style name="AlertDialogNightLime" parent="Theme.AppCompat.Dialog.Alert">
+        <item name="colorPrimary">@color/AccentLime</item>
+        <item name="colorOnPrimary">@android:color/black</item>
+        <item name="colorPrimaryContainer">@color/AccentLime</item>
+        <item name="colorOnPrimaryContainer">@android:color/black</item>
+        <item name="colorSecondary">@color/AccentLime</item>
+        <item name="colorOnSecondary">@android:color/black</item>
         <item name="colorAccent">@color/AccentLime</item>
     </style>
 
     <style name="YellowNightTheme" parent="DefaultNightTheme">
-        <item name="colorAccent">@color/AccentYellow</item>
-        <item name="alertDialogTheme">@style/AlertDialogNightYellow</item>
-    </style>
-
-    <style name="AlertDialogNightYellow" parent="Theme.AppCompat.Dialog.Alert">
+        <item name="colorPrimary">@color/AccentYellow</item>
+        <item name="colorOnPrimary">@android:color/black</item>
+        <item name="colorPrimaryContainer">@color/AccentYellow</item>
+        <item name="colorOnPrimaryContainer">@android:color/black</item>
+        <item name="colorSecondary">@color/AccentYellow</item>
+        <item name="colorOnSecondary">@android:color/black</item>
         <item name="colorAccent">@color/AccentYellow</item>
     </style>
 
     <style name="AmberNightTheme" parent="DefaultNightTheme">
-        <item name="colorAccent">@color/AccentAmber</item>
-        <item name="alertDialogTheme">@style/AlertDialogNightAmber</item>
-    </style>
-
-    <style name="AlertDialogNightAmber" parent="Theme.AppCompat.Dialog.Alert">
+        <item name="colorPrimary">@color/AccentAmber</item>
+        <item name="colorOnPrimary">@android:color/black</item>
+        <item name="colorPrimaryContainer">@color/AccentAmber</item>
+        <item name="colorOnPrimaryContainer">@android:color/black</item>
+        <item name="colorSecondary">@color/AccentAmber</item>
+        <item name="colorOnSecondary">@android:color/black</item>
         <item name="colorAccent">@color/AccentAmber</item>
     </style>
 
     <style name="OrangeNightTheme" parent="DefaultNightTheme">
-        <item name="colorAccent">@color/AccentOrange</item>
-        <item name="alertDialogTheme">@style/AlertDialogNightOrange</item>
-    </style>
-
-    <style name="AlertDialogNightOrange" parent="Theme.AppCompat.Dialog.Alert">
+        <item name="colorPrimary">@color/AccentOrange</item>
+        <item name="colorOnPrimary">@android:color/black</item>
+        <item name="colorPrimaryContainer">@color/AccentOrange</item>
+        <item name="colorOnPrimaryContainer">@android:color/black</item>
+        <item name="colorSecondary">@color/AccentOrange</item>
+        <item name="colorOnSecondary">@android:color/black</item>
         <item name="colorAccent">@color/AccentOrange</item>
     </style>
 
     <style name="DeepOrangeNightTheme" parent="DefaultNightTheme">
+        <item name="colorPrimary">@color/AccentDeepOrange</item>
+        <item name="colorOnPrimary">@android:color/white</item>
+        <item name="colorPrimaryContainer">@color/AccentDeepOrange</item>
+        <item name="colorOnPrimaryContainer">@android:color/white</item>
+        <item name="colorSecondary">@color/AccentDeepOrange</item>
+        <item name="colorOnSecondary">@android:color/white</item>
         <item name="colorAccent">@color/AccentDeepOrange</item>
-        <item name="alertDialogTheme">@style/AlertDialogNightDeepOrange</item>
     </style>
 
-    <style name="AlertDialogNightDeepOrange" parent="Theme.AppCompat.Dialog.Alert">
-        <item name="colorAccent">@color/AccentDeepOrange</item>
-    </style>
-
-    <style name="ThemeOverlay_AmoledBackground" parent="ThemeOverlay.AppCompat">
+    <style name="ThemeOverlay_AmoledBackground" parent="ThemeOverlay.Material3.Dark">
         <item name="android:colorBackground">@color/PrimaryBlack</item>
+        <item name="colorSurface">@color/PrimaryBlack</item>
+        <item name="colorSurfaceContainer">@color/PrimaryBlack</item>
     </style>
 
-    <style name="LimeTheme.AppBarOverlay" parent="ThemeOverlay.AppCompat.Dark.ActionBar" />
+    <!-- Dynamic colors (Material You, Android 12+), applied over DefaultTheme or DefaultNightTheme.
+         The toolbars use the surface color like the rest of the screen, as in Material 3 apps. -->
+    <style name="ThemeOverlay.EasyXkcd.DynamicColors.Light" parent="ThemeOverlay.Material3.DynamicColors.Light">
+        <item name="toolbarThemeOverlay">@style/ThemeOverlay.EasyXkcd.Toolbar.Surface</item>
+        <item name="toolbarPopupThemeOverlay">@style/ThemeOverlay.EasyXkcd.Empty</item>
+        <item name="toolbarIconColor">?attr/colorOnSurfaceVariant</item>
+    </style>
 
-    <style name="LimeTheme.PopupOverlay" parent="ThemeOverlay.AppCompat.Light" />
+    <style name="ThemeOverlay.EasyXkcd.DynamicColors.Dark" parent="ThemeOverlay.Material3.DynamicColors.Dark">
+        <item name="toolbarThemeOverlay">@style/ThemeOverlay.EasyXkcd.Toolbar.Surface</item>
+        <item name="toolbarPopupThemeOverlay">@style/ThemeOverlay.EasyXkcd.Empty</item>
+        <item name="toolbarIconColor">?attr/colorOnSurfaceVariant</item>
+    </style>
+
+    <!-- Toolbar drawn with the surface color: text and icons use the "on surface" colors -->
+    <style name="ThemeOverlay.EasyXkcd.Toolbar.Surface" parent="">
+        <item name="colorControlNormal">?attr/colorOnSurfaceVariant</item>
+        <item name="android:textColorPrimary">?attr/colorOnSurface</item>
+        <item name="android:textColorSecondary">?attr/colorOnSurfaceVariant</item>
+        <item name="actionMenuTextColor">?attr/colorOnSurface</item>
+    </style>
+
+    <!-- Keeps the activity theme, e.g. for the overflow menu of a surface colored toolbar -->
+    <style name="ThemeOverlay.EasyXkcd.Empty" parent="" />
+
+    <!-- Pure black background and surfaces for the AMOLED night mode, keeping the other colors -->
+    <style name="ThemeOverlay.EasyXkcd.Amoled" parent="">
+        <item name="android:colorBackground">@android:color/black</item>
+        <item name="colorSurface">@android:color/black</item>
+        <item name="colorSurfaceContainerLowest">@android:color/black</item>
+        <item name="colorSurfaceContainerLow">@android:color/black</item>
+        <item name="colorSurfaceContainer">@android:color/black</item>
+    </style>
+
+    <!-- Active indicator of the bottom navigation, drawn over the colored bottom app bar -->
+    <style name="BottomNavigationActiveIndicator" parent="Widget.Material3.BottomNavigationView.ActiveIndicator">
+        <item name="android:color">#33FFFFFF</item>
+    </style>
 
 </resources>
-
-

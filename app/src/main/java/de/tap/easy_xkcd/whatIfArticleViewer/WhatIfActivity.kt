@@ -5,6 +5,7 @@ import android.content.Intent
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
+import android.graphics.Color
 import android.os.FileUriExposedException
 import android.text.method.LinkMovementMethod
 import android.view.Menu
@@ -20,11 +21,12 @@ import android.widget.ImageView
 import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.viewModels
-import androidx.appcompat.app.AlertDialog
 import androidx.core.content.ContextCompat
 import androidx.core.text.HtmlCompat
 import androidx.core.view.MenuCompat
 import androidx.lifecycle.lifecycleScope
+import com.google.android.material.color.MaterialColors
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.snackbar.BaseTransientBottomBar
 import com.google.android.material.snackbar.Snackbar
 import com.tap.xkcd_reader.R
@@ -75,7 +77,7 @@ class WhatIfActivity : BaseActivity() {
 
             binding.web.loadDataWithBaseURL(
                 "file:///android_asset/.",
-                article.html,
+                withThemeBackground(article.html),
                 "text/html",
                 "UTF-8",
                 null
@@ -91,7 +93,7 @@ class WhatIfActivity : BaseActivity() {
             @JavascriptInterface
             fun performClick(alt: String?) {
                 // JavaScript interface methods run on a background thread
-                runOnUiThread { AlertDialog.Builder(this@WhatIfActivity).setMessage(alt).show() }
+                runOnUiThread { MaterialAlertDialogBuilder(this@WhatIfActivity).setMessage(alt).show() }
             }
         }, "img")
 
@@ -99,7 +101,7 @@ class WhatIfActivity : BaseActivity() {
             @JavascriptInterface
             fun performClick(n: String) = runOnUiThread {
                 if (model.loadedArticle.value.number == 141 && n == "2") { //This footnote contains an image
-                    AlertDialog.Builder(this@WhatIfActivity)
+                    MaterialAlertDialogBuilder(this@WhatIfActivity)
                         .setMessage("Here's an image which is great for annoying a few specific groups of people:")
                         .setView(ImageView(this@WhatIfActivity).apply {
                             setImageResource(R.mipmap.brda)
@@ -110,7 +112,7 @@ class WhatIfActivity : BaseActivity() {
                         .show()
                 } else {
                     Timber.d("Refs: ${model.loadedArticle.value.refs}")
-                    AlertDialog.Builder(this@WhatIfActivity)
+                    MaterialAlertDialogBuilder(this@WhatIfActivity)
                         .setMessage(HtmlCompat.fromHtml(
                             model.loadedArticle.value.refs.getOrNull(n.toInt()) ?: "",
                             HtmlCompat.FROM_HTML_MODE_COMPACT
@@ -193,6 +195,14 @@ class WhatIfActivity : BaseActivity() {
     override fun onRestoreInstanceState(savedInstanceState: Bundle) {
         binding.web.restoreState(savedInstanceState)
         super.onRestoreInstanceState(savedInstanceState)
+    }
+
+    /** With dynamic colors, the article is drawn on the background of the app instead of the one of its CSS */
+    private fun withThemeBackground(html: String): String {
+        if (!appTheme.dynamicColors) return html
+        val color = MaterialColors.getColor(this, android.R.attr.colorBackground, Color.BLACK)
+        val css = "#entry-wrapper { background-color: #%06X; }".format(color and 0xFFFFFF)
+        return html.replaceFirst("</head>", "<style>$css</style></head>")
     }
 
     override fun onCreateOptionsMenu(menu: Menu): Boolean {

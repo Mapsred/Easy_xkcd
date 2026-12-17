@@ -17,12 +17,12 @@ Pistes :
 
 ## Migration Material 3
 
-- [ ] Commiter les modifications Material 3 (`MaterialAlertDialogBuilder`, thèmes `Theme.Material3`,
-      `BottomAppBar`) encore locales.
-- [ ] Tester les dialogues des réglages (`SettingsActivity`, `OfflineAndNotificationsPreferences`).
-      Ils n'ont pas été testés parce qu'ils déclenchent des téléchargements hors ligne.
 - [ ] Tester le dialogue de crash ACRA (`CrashReportActivity`), qui n'est actif qu'en release.
-- [ ] Vérifier les thèmes sombre et AMOLED.
+- [ ] Sans couleurs dynamiques, le sélecteur Système / Clair / Sombre prend le violet par défaut de
+      Material 3 au lieu de la couleur d'accent.
+- [ ] Vérifier la recherche de la barre d'outils et l'icône favori active avec les couleurs dynamiques.
+- [ ] Migrer `CardView` vers `MaterialCardView`, `Toolbar` vers `MaterialToolbar` et le champ du
+      dialogue de crash vers `TextInputLayout`.
 
 ## Bugs connus
 

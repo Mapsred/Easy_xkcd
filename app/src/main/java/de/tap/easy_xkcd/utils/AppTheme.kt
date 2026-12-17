@@ -10,9 +10,17 @@ import android.os.Build
 import androidx.annotation.ColorInt
 import androidx.annotation.ColorRes
 import androidx.core.content.ContextCompat
+import androidx.annotation.AttrRes
+import androidx.annotation.StyleRes
+import androidx.core.content.edit
 import androidx.palette.graphics.Palette
 import androidx.preference.PreferenceManager
+import com.google.android.material.color.DynamicColors
+import com.google.android.material.color.MaterialColors
 import com.tap.xkcd_reader.R
+
+/** Whether the app is light, dark or follows the system setting */
+enum class ThemeMode { SYSTEM, LIGHT, DARK }
 
 class AppTheme(
     private val context: Context
@@ -29,6 +37,8 @@ class AppTheme(
         private const val NIGHT_THEME = "pref_night"
         private const val NIGHT_SYSTEM = "pref_night_system"
         private const val AMOLED_NIGHT = "pref_amoled"
+        const val THEME_MODE = "pref_theme_mode"
+        const val DYNAMIC_COLORS = "pref_dynamic_colors"
         private const val AUTO_NIGHT_START_MIN = "pref_auto_night_start_min"
 
         private const val AUTO_NIGHT_START_HOUR = "pref_auto_night_start_hour"
@@ -75,34 +85,103 @@ class AppTheme(
         } else false
     }
 
-    fun useSystemNightTheme() = Build.VERSION.SDK_INT >= 29 && prefs.getBoolean(NIGHT_SYSTEM, true)
-
     fun amoledThemeEnabled() = nightThemeEnabled && prefs.getBoolean(AMOLED_NIGHT, false)
 
-    private var nightThemePref by Pref(prefs, NIGHT_THEME, false)
+    var themeMode: ThemeMode
+        get() = prefs.getString(THEME_MODE, null)
+            ?.let { name -> ThemeMode.entries.firstOrNull { it.name == name } }
+            ?: legacyThemeMode()
+        set(value) = prefs.edit { putString(THEME_MODE, value.name) }
+
+    /** Theme mode from the former "Night theme" and "Use system setting" switches */
+    private fun legacyThemeMode() = when {
+        Build.VERSION.SDK_INT >= 29 && prefs.getBoolean(NIGHT_SYSTEM, true) -> ThemeMode.SYSTEM
+        prefs.getBoolean(NIGHT_THEME, false) -> ThemeMode.DARK
+        else -> ThemeMode.LIGHT
+    }
 
     var nightThemeEnabled: Boolean
-        get() = if (useSystemNightTheme()) {
-            // Use system setting in Android 10 and above
-            (context.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
-        } else {
-            nightThemePref
+        get() = when (themeMode) {
+            ThemeMode.SYSTEM -> (context.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) ==
+                    Configuration.UI_MODE_NIGHT_YES
+            ThemeMode.LIGHT -> false
+            ThemeMode.DARK -> true
         }
         set(value) {
-            nightThemePref = value
+            themeMode = if (value) ThemeMode.DARK else ThemeMode.LIGHT
         }
 
-    fun nightThemeEnabledIgnoreAutoNight() = nightThemePref
+    /** Dynamic colors (Material You) need Android 12 */
+    val dynamicColorsAvailable: Boolean
+        get() = DynamicColors.isDynamicColorAvailable()
+
+    val dynamicColors: Boolean
+        get() = dynamicColorsAvailable && prefs.getBoolean(DYNAMIC_COLORS, true)
+
+    /** Applies the theme to [activity], before its views are created */
+    fun applyTo(activity: Activity) {
+        activity.setTheme(theme)
+        if (dynamicColors) {
+            activity.theme.applyStyle(
+                if (nightThemeEnabled) R.style.ThemeOverlay_EasyXkcd_DynamicColors_Dark
+                else R.style.ThemeOverlay_EasyXkcd_DynamicColors_Light,
+                true
+            )
+        }
+        if (amoledThemeEnabled()) {
+            activity.theme.applyStyle(R.style.ThemeOverlay_EasyXkcd_Amoled, true)
+        }
+    }
+
+    @ColorInt
+    private fun themeColor(themedContext: Context, @AttrRes attr: Int) =
+        MaterialColors.getColor(themedContext, attr, Color.BLACK)
+
+    /** Color of the toolbars: the surface with dynamic colors, the primary color otherwise */
+    @ColorInt
+    fun toolbarColor(themedContext: Context): Int =
+        if (dynamicColors) themeColor(themedContext, com.google.android.material.R.attr.colorSurface)
+        else getPrimaryColor(false)
+
+    /** Color of the bottom app bar */
+    @ColorInt
+    fun bottomBarColor(themedContext: Context): Int = when {
+        amoledThemeEnabled() -> Color.BLACK
+        dynamicColors -> themeColor(themedContext, com.google.android.material.R.attr.colorSurfaceContainer)
+        nightThemeEnabled -> getColor(R.color.background_material_dark)
+        else -> getPrimaryColor(false)
+    }
+
+    /** Accent color, e.g. for progress indicators and highlighted items */
+    @ColorInt
+    fun accentColor(themedContext: Context): Int = when {
+        dynamicColors -> themeColor(themedContext, androidx.appcompat.R.attr.colorPrimary)
+        nightThemeEnabled -> accentColorNight
+        else -> accentColor
+    }
+
+    /** Background of cards, or null to keep the default one */
+    @ColorInt
+    fun cardColor(themedContext: Context): Int? = when {
+        amoledThemeEnabled() -> Color.BLACK
+        dynamicColors -> themeColor(themedContext, com.google.android.material.R.attr.colorSurfaceContainerLow)
+        nightThemeEnabled -> getColor(R.color.background_material_dark)
+        else -> null
+    }
+
+    /** Whether the system bar icons must be dark, i.e. the bars are drawn with a light color */
+    val lightSystemBars: Boolean
+        get() = dynamicColors && !nightThemeEnabled
 
     @ColorInt
     private fun getColor(@ColorRes color: Int): Int {
         return ContextCompat.getColor(context, color)
     }
 
-    var accentColor by Pref(sharedPrefs, COLOR_ACCENT, R.color.AccentLime)
+    var accentColor by Pref(sharedPrefs, COLOR_ACCENT, getColor(R.color.AccentLime))
     var accentColorNight by Pref(sharedPrefs, COLOR_ACCENT_NIGHT, accentColor)
 
-    private var _primaryColorDark by Pref(sharedPrefs, COLOR_PRIMARY_DARK, R.color.PrimaryDarkBlueGrey)
+    private var _primaryColorDark by Pref(sharedPrefs, COLOR_PRIMARY_DARK, getColor(R.color.PrimaryDarkBlueGrey))
     val primaryColorDark: Int
         get() = if (nightThemeEnabled) Color.BLACK else _primaryColorDark
 
@@ -158,9 +237,10 @@ class AppTheme(
 
     fun setPrimaryColor(color: Int) {
         _primaryColor = color
-        _primaryColorDark = primaryColorToDarkColor.getOrDefault(color, R.color.PrimaryDarkBlueGrey)
+        _primaryColorDark = primaryColorToDarkColor.getOrDefault(color, getColor(R.color.PrimaryDarkBlueGrey))
     }
 
+    @get:StyleRes
     var theme: Int
         set(value) {
             accentColor = value
@@ -168,6 +248,10 @@ class AppTheme(
         get() {
             val chooseTheme =
                 { nightTheme: Int, regularTheme: Int -> if (nightThemeEnabled) nightTheme else regularTheme }
+            if (dynamicColors) {
+                // The dynamic colors overlay replaces the accent colors
+                return chooseTheme(R.style.DefaultNightTheme, R.style.DefaultTheme)
+            }
             return when (if (nightThemeEnabled) accentColorNight else accentColor) {
                 // @formatter:off
                 getColor(R.color.AccentPurple)     -> chooseTheme(R.style.PurpleNightTheme,     R.style.PurpleTheme)

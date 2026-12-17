@@ -1,6 +1,5 @@
 package de.tap.easy_xkcd.whatIfOverview
 
-import android.app.AlertDialog
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
@@ -16,6 +15,7 @@ import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.LinearLayoutManager
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.floatingactionbutton.FloatingActionButton
 import com.tap.xkcd_reader.R
 import com.tap.xkcd_reader.databinding.RecyclerLayoutBinding
@@ -134,7 +134,7 @@ class WhatIfOverviewFragment : Fragment(), MenuProvider {
         val array =
             if (article.favorite) R.array.whatif_card_long_click_remove else R.array.whatif_card_long_click
 
-        AlertDialog.Builder(activity).setItems(array) { _, which ->
+        MaterialAlertDialogBuilder(requireActivity()).setItems(array) { _, which ->
             when (which) {
                 0 -> {
                     startActivity(Intent(Intent.ACTION_SEND).apply {

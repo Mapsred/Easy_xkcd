@@ -4,12 +4,14 @@
     <item android:id="@+id/action_overview_style"
         android:title="@string/nv_style"
         app:showAsAction="always"
-        android:icon="@drawable/ic_outline_view_quilt_24dp" />
+        android:icon="@drawable/ic_outline_view_quilt_24dp"
+        app:iconTint="?attr/toolbarIconColor" />
 
     <item android:id="@+id/action_favorite"
         android:title="@string/nv_favorites"
         app:showAsAction="always"
-        android:icon="@drawable/ic_favorite_off_24dp"/>
+        android:icon="@drawable/ic_favorite_off_24dp"
+        app:iconTint="?attr/toolbarIconColor"/>
 
     <group android:id="@+id/groupNavigation">
         <item android:id="@+id/action_boomark"

@@ -1,5 +1,24 @@
 <?xml version="1.0" encoding="utf-8"?>
 <PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <PreferenceCategory
+        android:title="@string/pref_theme">
+
+        <de.tap.easy_xkcd.settings.ThemeModePreference android:key="pref_theme_mode" />
+
+        <SwitchPreference
+            android:defaultValue="true"
+            android:key="pref_dynamic_colors"
+            android:summary="@string/pref_dynamic_colors_sum"
+            android:title="@string/pref_dynamic_colors" />
+
+        <SwitchPreference
+            android:defaultValue="false"
+            android:key="pref_amoled"
+            android:summary="@string/pref_amoled_sum"
+            android:title="@string/pref_amoled" />
+    </PreferenceCategory>
+
     <Preference
         android:key="pref_color_primary"
         android:title="@string/theme_primary_color"

@@ -59,7 +59,7 @@ class OverviewAdapter constructor(
         val circularProgress = CircularProgressDrawable(context).apply {
             centerRadius = 60.0f
             strokeWidth = 5.0f
-            setColorSchemeColors(appTheme.accentColor)
+            setColorSchemeColors(appTheme.accentColor(context))
             start()
         }
 
@@ -98,13 +98,7 @@ class OverviewAdapter constructor(
         var thumbnail: ImageView = itemView.findViewById(R.id.thumbnail)
 
         init {
-            if (appTheme.amoledThemeEnabled()) {
-                cv.setCardBackgroundColor(Color.BLACK)
-            } else if (appTheme.nightThemeEnabled) {
-                cv.setCardBackgroundColor(
-                    ContextCompat.getColor(context, R.color.background_material_dark)
-                )
-            }
+            appTheme.cardColor(context)?.let { cv.setCardBackgroundColor(it) }
             if (appTheme.invertColors || appTheme.amoledThemeEnabled())
                 thumbnail.colorFilter = appTheme.colorFilter()
 
