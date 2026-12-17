@@ -72,7 +72,9 @@ class DonateActivity : BaseActivity() {
                 } else {
                     finishWithErrorToast()
                 }
-            }.enablePendingPurchases()
+            }.enablePendingPurchases(
+                PendingPurchasesParams.newBuilder().enableOneTimeProducts().build()
+            )
             .build()
 
         billingClient.startConnection(object: BillingClientStateListener {
@@ -85,19 +87,33 @@ class DonateActivity : BaseActivity() {
             override fun onBillingSetupFinished(p0: BillingResult) {
                 lifecycleScope.launch {
                     val details = withContext(Dispatchers.IO) {
-                        billingClient.querySkuDetails(
-                            SkuDetailsParams.newBuilder()
-                                .setSkusList(iap)
-                                .setType(BillingClient.SkuType.INAPP)
+                        billingClient.queryProductDetails(
+                            QueryProductDetailsParams.newBuilder()
+                                .setProductList(iap.map {
+                                    QueryProductDetailsParams.Product.newBuilder()
+                                        .setProductId(it)
+                                        .setProductType(BillingClient.ProductType.INAPP)
+                                        .build()
+                                })
                                 .build()
                         )
                     }
-                    details.skuDetailsList?.let { skuDetailsList ->
+                    details.productDetailsList
+                        ?.sortedBy { iap.indexOf(it.productId) }
+                        ?.let { productDetailsList ->
                         AlertDialog.Builder(this@DonateActivity)
-                            .setItems(skuDetailsList.map { it.price }.toTypedArray()) { _, index ->
+                            .setItems(productDetailsList.map {
+                                it.oneTimePurchaseOfferDetails?.formattedPrice ?: it.name
+                            }.toTypedArray()) { _, index ->
                                 val responseCode = billingClient.launchBillingFlow(
                                     this@DonateActivity,
-                                    BillingFlowParams.newBuilder().setSkuDetails(skuDetailsList[index]).build()
+                                    BillingFlowParams.newBuilder()
+                                        .setProductDetailsParamsList(listOf(
+                                            BillingFlowParams.ProductDetailsParams.newBuilder()
+                                                .setProductDetails(productDetailsList[index])
+                                                .build()
+                                        ))
+                                        .build()
                                 ).responseCode
 
                                 if (responseCode != BillingClient.BillingResponseCode.OK) {

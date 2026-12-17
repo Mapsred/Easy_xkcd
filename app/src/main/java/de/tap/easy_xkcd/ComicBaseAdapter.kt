@@ -151,7 +151,7 @@ abstract class ComicBaseAdapter<ViewHolder: ComicViewHolder>(
         override fun onLoadFailed(
             e: GlideException?,
             model: Any?,
-            target: Target<T>?,
+            target: Target<T>,
             isFirstResource: Boolean
         ): Boolean {
             Timber.i("URI ${e?.rootCauses?.any { it is FileNotFoundException }}")
@@ -164,18 +164,16 @@ abstract class ComicBaseAdapter<ViewHolder: ComicViewHolder>(
         }
 
         override fun onResourceReady(
-            resource: T,
-            model: Any?,
+            resource: T & Any,
+            model: Any,
             target: Target<T>?,
-            dataSource: DataSource?,
+            dataSource: DataSource,
             isFirstResource: Boolean
         ): Boolean {
-            resource?.let {
-                if (resource is Bitmap) {
-                    imageLoaded(holder.image, resource, comic)
-                }
-                startPostponedTransitions(comic.number)
+            if (resource is Bitmap) {
+                imageLoaded(holder.image, resource, comic)
             }
+            startPostponedTransitions(comic.number)
             return false
         }
     }
