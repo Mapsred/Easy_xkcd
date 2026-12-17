@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <color name="Read">#BDBDBD</color>
+    <color name="Unread">#808080</color>
 
     <!-- Primary colors -->
     <color name="PrimaryPurple">#9C27B0</color>

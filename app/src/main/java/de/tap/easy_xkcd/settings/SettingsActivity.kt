@@ -15,6 +15,7 @@ import com.tap.xkcd_reader.databinding.ActivitySettingsBinding
 import dagger.hilt.android.AndroidEntryPoint
 import de.tap.easy_xkcd.Activities.BaseActivity
 import de.tap.easy_xkcd.utils.AppTheme
+import de.tap.easy_xkcd.utils.restartWithoutAnimation
 import uz.shift.colorpicker.LineColorPicker
 import javax.inject.Inject
 
@@ -55,13 +56,7 @@ abstract class BasePreferenceFragment : PreferenceFragmentCompat() {
             Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_NEW_TASK
                     or Intent.FLAG_ACTIVITY_NO_ANIMATION
         )
-        activity?.overridePendingTransition(0, 0)
-        activity?.finish()
-
-        activity?.overridePendingTransition(0, 0)
-        if (intent != null) {
-            startActivity(intent)
-        }
+        activity?.restartWithoutAnimation(intent)
     }
 
     protected fun showColorPickerDialog(
@@ -118,10 +113,7 @@ class SettingsActivity : BaseSettingsActivity(PreferenceFragment()) {
                     RESULT_RESTART_MAIN -> {
                         setResult(RESULT_RESTART_MAIN)
 
-                        overridePendingTransition(0, 0)
-                        finish()
-                        overridePendingTransition(0, 0)
-                        startActivity(intent)
+                        restartWithoutAnimation(intent)
                     }
                 }
             }

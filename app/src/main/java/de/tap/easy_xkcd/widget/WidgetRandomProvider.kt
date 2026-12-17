@@ -8,11 +8,11 @@ import android.content.Intent
 import android.graphics.Bitmap
 import android.view.View
 import android.widget.RemoteViews
+import com.bumptech.glide.Glide
 import com.bumptech.glide.request.target.AppWidgetTarget
 import com.bumptech.glide.request.transition.Transition
 import com.tap.xkcd_reader.R
 import dagger.hilt.android.AndroidEntryPoint
-import de.tap.easy_xkcd.GlideApp
 import de.tap.easy_xkcd.database.comics.ComicRepository
 import de.tap.easy_xkcd.utils.AppSettings
 import de.tap.easy_xkcd.utils.SharedPrefManager
@@ -44,7 +44,7 @@ class WidgetRandomProvider : AppWidgetProvider() {
         CoroutineScope(Dispatchers.Main).launch {
             repository.cacheComic(Random.nextInt(1, sharedPrefManager.newestComic))?.let { randomComic ->
 
-                GlideApp.with(context)
+                Glide.with(context)
                     .asBitmap()
                     .load(if (settings.fullOfflineEnabled) repository.getOfflineUri(randomComic.number) else randomComic.url)
                     .into(

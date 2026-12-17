@@ -11,10 +11,10 @@ import androidx.cardview.widget.CardView
 import androidx.core.content.ContextCompat
 import androidx.recyclerview.widget.RecyclerView
 import androidx.swiperefreshlayout.widget.CircularProgressDrawable
+import com.bumptech.glide.Glide
 import com.bumptech.glide.request.RequestOptions
 import com.simplecityapps.recyclerview_fastscroll.views.FastScrollRecyclerView
 import com.tap.xkcd_reader.R
-import de.tap.easy_xkcd.GlideApp
 import de.tap.easy_xkcd.database.whatif.Article
 import de.tap.easy_xkcd.utils.AppSettings
 import de.tap.easy_xkcd.utils.AppTheme
@@ -73,9 +73,9 @@ class OverviewAdapter constructor(
                     File(offlinePath.absolutePath + OFFLINE_WHATIF_OVERVIEW_PATH)
                 val file = File(dir, article.number.toString() + ".png")
 
-                GlideApp.with(context).load(file)
+                Glide.with(context).load(file)
             } else {
-                GlideApp.with(context).load(article.thumbnail)
+                Glide.with(context).load(article.thumbnail)
             }
                 .apply(RequestOptions().placeholder(circularProgress))
                 .into(holder.thumbnail)
@@ -85,7 +85,7 @@ class OverviewAdapter constructor(
             holder.articleTitle.setTextColor(ContextCompat.getColor(context, R.color.Read))
         else
             holder.articleTitle.setTextColor(
-                ContextCompat.getColor(context, android.R.color.tertiary_text_light)
+                ContextCompat.getColor(context, R.color.Unread)
             )
 
     }
@@ -108,8 +108,8 @@ class OverviewAdapter constructor(
             if (appTheme.invertColors || appTheme.amoledThemeEnabled())
                 thumbnail.colorFilter = appTheme.colorFilter()
 
-            itemView.setOnClickListener { itemClickedCallback(articles[adapterPosition]) }
-            itemView.setOnLongClickListener { itemLongClickedCallback(articles[adapterPosition]) }
+            itemView.setOnClickListener { itemClickedCallback(articles[bindingAdapterPosition]) }
+            itemView.setOnLongClickListener { itemLongClickedCallback(articles[bindingAdapterPosition]) }
         }
     }
 }

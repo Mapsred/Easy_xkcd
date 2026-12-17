@@ -14,9 +14,9 @@ import android.os.Bundle
 import android.view.Menu
 import android.view.MenuItem
 import android.view.View
-import android.view.inputmethod.InputMethodManager
 import android.widget.RelativeLayout
 import android.widget.SearchView
+import androidx.activity.OnBackPressedCallback
 import androidx.activity.result.ActivityResultLauncher
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
@@ -27,6 +27,7 @@ import androidx.fragment.app.Fragment
 import androidx.fragment.app.FragmentTransaction
 import com.google.android.material.bottomappbar.BottomAppBar
 import com.google.android.material.bottomnavigation.BottomNavigationView
+import com.google.android.material.navigation.NavigationBarView
 import com.tap.xkcd_reader.BuildConfig
 import com.tap.xkcd_reader.R
 import com.tap.xkcd_reader.databinding.ActivityMainBinding
@@ -43,6 +44,9 @@ import de.tap.easy_xkcd.comicOverview.ComicOverviewViewModel
 import de.tap.easy_xkcd.settings.BaseSettingsActivity
 import de.tap.easy_xkcd.settings.SettingsActivity
 import de.tap.easy_xkcd.whatIfOverview.WhatIfOverviewFragment
+import de.tap.easy_xkcd.utils.hideKeyboard
+import de.tap.easy_xkcd.utils.restartWithoutAnimation
+import de.tap.easy_xkcd.utils.showKeyboard
 import timber.log.Timber
 
 @AndroidEntryPoint
@@ -89,10 +93,24 @@ class MainActivity : BaseActivity() {
         setupBottomAppBar()
 
         bottomNavigationListener = BottomNavigationListener(savedInstanceState)
-        bottomNavigationView.setOnNavigationItemSelectedListener(bottomNavigationListener)
+        bottomNavigationView.setOnItemSelectedListener(bottomNavigationListener)
 
         // Nothing to be done yet in that case
-        bottomNavigationView.setOnNavigationItemReselectedListener {}
+        bottomNavigationView.setOnItemReselectedListener {}
+
+        onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
+            override fun handleOnBackPressed() {
+                if (bottomNavigationView.selectedItemId == R.id.nav_favorites ||
+                    bottomNavigationView.selectedItemId == R.id.nav_browser
+                ) {
+                    bottomNavigationView.selectedItemId = R.id.nav_overview
+                } else {
+                    isEnabled = false
+                    onBackPressedDispatcher.onBackPressed()
+                    isEnabled = true
+                }
+            }
+        })
 
         if (savedInstanceState == null) {
             if (bottomNavigationListener.comicOrArticleToShow is ComicOrArticleToShow.ShowArticle) {
@@ -117,12 +135,7 @@ class MainActivity : BaseActivity() {
 
         activityResultLauncher = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) {
             when (it.resultCode) {
-               BaseSettingsActivity.RESULT_RESTART_MAIN -> {
-                   overridePendingTransition(0, 0)
-                   finish()
-                   overridePendingTransition(0, 0)
-                   startActivity(intent)
-               }
+               BaseSettingsActivity.RESULT_RESTART_MAIN -> restartWithoutAnimation(intent)
             }
         }
     }
@@ -146,7 +159,7 @@ class MainActivity : BaseActivity() {
 
     inner class BottomNavigationListener(
         val savedInstanceState: Bundle?,
-    ) : BottomNavigationView.OnNavigationItemSelectedListener {
+    ) : NavigationBarView.OnItemSelectedListener {
 
         private var transitionPending: Boolean = false
         var comicOrArticleToShow: ComicOrArticleToShow? = null
@@ -345,8 +358,7 @@ class MainActivity : BaseActivity() {
                 }
 
                 // Show keyboard
-                (getSystemService(INPUT_METHOD_SERVICE) as InputMethodManager?)?.toggleSoftInput(InputMethodManager.SHOW_IMPLICIT, 0)
-                searchView?.requestFocus()
+                searchView?.let { window.showKeyboard(it) }
                 return true
             }
 
@@ -389,7 +401,7 @@ class MainActivity : BaseActivity() {
     }
 
     private fun hideKeyboard() {
-        (getSystemService(INPUT_METHOD_SERVICE) as InputMethodManager?)?.toggleSoftInput(InputMethodManager.HIDE_IMPLICIT_ONLY, 0)
+        window.hideKeyboard()
     }
 
     override fun onOptionsItemSelected(item: MenuItem) = when (item.itemId) {
@@ -440,10 +452,7 @@ class MainActivity : BaseActivity() {
                     or Intent.FLAG_ACTIVITY_NO_ANIMATION
         )
 
-        overridePendingTransition(0, 0)
-        finish()
-        overridePendingTransition(0, 0)
-        startActivity(intent)
+        restartWithoutAnimation(intent)
 
         return true
     }
@@ -481,14 +490,5 @@ class MainActivity : BaseActivity() {
         customTabActivityHelper.unbindCustomTabsService(this)
     }
 
-    override fun onBackPressed() {
-        if (bottomNavigationView.selectedItemId == R.id.nav_favorites ||
-            bottomNavigationView.selectedItemId == R.id.nav_browser
-        ) {
-            bottomNavigationView.selectedItemId = R.id.nav_overview
-        } else {
-            super.onBackPressed()
-        }
-    }
 
 }

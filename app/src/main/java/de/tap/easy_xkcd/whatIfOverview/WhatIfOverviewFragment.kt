@@ -6,15 +6,15 @@ import android.net.Uri
 import android.os.Bundle
 import android.view.*
 import android.view.animation.DecelerateInterpolator
-import android.view.inputmethod.InputMethodManager
 import android.widget.SearchView
 import android.widget.Toast
 import androidx.activity.result.ActivityResultLauncher
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.MenuCompat
+import androidx.core.view.MenuProvider
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
+import androidx.lifecycle.Lifecycle
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.google.android.material.floatingactionbutton.FloatingActionButton
@@ -24,13 +24,15 @@ import dagger.hilt.android.AndroidEntryPoint
 import de.tap.easy_xkcd.database.whatif.Article
 import de.tap.easy_xkcd.mainActivity.MainActivity
 import de.tap.easy_xkcd.utils.*
+import de.tap.easy_xkcd.utils.hideKeyboard
+import de.tap.easy_xkcd.utils.showKeyboard
 import de.tap.easy_xkcd.whatIfArticleViewer.WhatIfActivity
 import jp.wasabeef.recyclerview.adapters.SlideInBottomAnimationAdapter
 import java.util.*
 import javax.inject.Inject
 
 @AndroidEntryPoint
-class WhatIfOverviewFragment : Fragment() {
+class WhatIfOverviewFragment : Fragment(), MenuProvider {
     private var _binding: RecyclerLayoutBinding? = null
     private val binding get() = _binding!!
 
@@ -61,7 +63,7 @@ class WhatIfOverviewFragment : Fragment() {
     ): View {
         _binding = RecyclerLayoutBinding.inflate(inflater, container, false)
 
-        setHasOptionsMenu(true)
+        requireActivity().addMenuProvider(this, viewLifecycleOwner, Lifecycle.State.RESUMED)
 
         adapter = OverviewAdapter(
             appTheme, settings, requireActivity(),
@@ -157,18 +159,18 @@ class WhatIfOverviewFragment : Fragment() {
         return true
     }
 
-    override fun onOptionsItemSelected(item: MenuItem): Boolean {
-        return when (item.itemId) {
+    override fun onMenuItemSelected(menuItem: MenuItem): Boolean {
+        return when (menuItem.itemId) {
             R.id.action_favorite -> model.toggleOnlyFavorites()
             R.id.action_hide_read -> model.toggleHideRead()
             R.id.action_all_read -> model.setAllArticlesRead()
             R.id.action_unread -> model.setAllArticlesUnread()
-            else -> super.onOptionsItemSelected(item)
+            else -> false
         }
     }
 
-    override fun onCreateOptionsMenu(menu: Menu, inflater: MenuInflater) {
-        inflater.inflate(R.menu.menu_what_if_fragment, menu)
+    override fun onCreateMenu(menu: Menu, menuInflater: MenuInflater) {
+        menuInflater.inflate(R.menu.menu_what_if_fragment, menu)
         MenuCompat.setGroupDividerEnabled(menu, true)
 
         model.hideRead.observe(viewLifecycleOwner) {
@@ -184,16 +186,14 @@ class WhatIfOverviewFragment : Fragment() {
 
                 setOnActionExpandListener(object: MenuItem.OnActionExpandListener {
                     override fun onMenuItemActionExpand(p0: MenuItem): Boolean {
-                        (requireActivity().getSystemService(AppCompatActivity.INPUT_METHOD_SERVICE) as InputMethodManager?)
-                            ?.toggleSoftInput(InputMethodManager.SHOW_IMPLICIT, 0)
-                        (actionView as? SearchView?)?.requestFocus()
+                        (actionView as? SearchView?)?.let { requireActivity().window.showKeyboard(it) }
                         return true
                     }
 
                     override fun onMenuItemActionCollapse(p0: MenuItem): Boolean {
                         setQuery("", false)
 
-                        (requireActivity().getSystemService(AppCompatActivity.INPUT_METHOD_SERVICE) as InputMethodManager?)?.toggleSoftInput(InputMethodManager.HIDE_IMPLICIT_ONLY, 0)
+                        requireActivity().window.hideKeyboard()
                         return true
                     }
                 })
@@ -214,8 +214,6 @@ class WhatIfOverviewFragment : Fragment() {
             menu.findItem(R.id.action_favorite)
                 .setIcon(if (it) R.drawable.ic_favorite_on_24dp else R.drawable.ic_favorite_off_24dp)
         }
-
-        super.onCreateOptionsMenu(menu, inflater)
     }
 
     override fun onDestroyView() {

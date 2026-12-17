@@ -23,7 +23,7 @@ import javax.inject.Inject
 class OfflineAndNotificationViewModel @Inject constructor(
     private val comicRepository: ComicRepository,
     private val articleRepository: ArticleRepository,
-    @ApplicationContext private val context: Context,
+    @param:ApplicationContext private val context: Context,
     private val settings: AppSettings,
     private val newComicNotificationHandler: NewComicNotificationHandler,
 ) : ViewModelWithFlowHelper() {

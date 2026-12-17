@@ -95,24 +95,24 @@ class ComicBrowserFragment : ComicBrowserBaseFragment() {
         return view
     }
 
-    override fun onOptionsItemSelected(item: MenuItem): Boolean =
-        when (item.itemId) {
+    override fun onMenuItemSelected(menuItem: MenuItem): Boolean =
+        when (menuItem.itemId) {
             R.id.action_latest -> {
                 pager.setCurrentItem(sharedPrefs.newestComic - 1, false)
                 true
             }
             else -> {
-                super.onOptionsItemSelected(item)
+                super.onMenuItemSelected(menuItem)
             }
         }
 
-    override fun onCreateOptionsMenu(menu: Menu, inflater: MenuInflater) {
-        inflater.inflate(R.menu.menu_comic_fragment, menu)
+    override fun onCreateMenu(menu: Menu, menuInflater: MenuInflater) {
+        menuInflater.inflate(R.menu.menu_comic_fragment, menu)
         MenuCompat.setGroupDividerEnabled(menu, true)
-        super.onCreateOptionsMenu(menu, inflater)
+        super.onCreateMenu(menu, menuInflater)
     }
 
-    override fun onPrepareOptionsMenu(menu: Menu) {
+    override fun onPrepareMenu(menu: Menu) {
         model.isFavorite.observe(viewLifecycleOwner) {
             menu.findItem(R.id.action_favorite)?.apply {
                 setIcon(if (it) R.drawable.ic_favorite_on_24dp else R.drawable.ic_favorite_off_24dp)
@@ -121,7 +121,5 @@ class ComicBrowserFragment : ComicBrowserBaseFragment() {
         }
 
 //        menu.findItem(R.id.action_alt)?.isVisible = prefHelper.showAltTip()
-
-        super.onPrepareOptionsMenu(menu)
     }
 }

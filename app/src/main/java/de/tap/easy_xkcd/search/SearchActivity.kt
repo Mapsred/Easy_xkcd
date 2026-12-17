@@ -10,7 +10,6 @@ import android.widget.ImageView
 import android.widget.SearchView
 import androidx.activity.viewModels
 import androidx.core.text.HtmlCompat
-import androidx.core.view.MenuItemCompat
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.tap.xkcd_reader.R
 import com.tap.xkcd_reader.databinding.ActivitySearchResultsBinding
@@ -135,9 +134,8 @@ class SearchActivity: BaseActivity() {
         })
 
         //TODO Copied over from the old activity, doesnt seem to work anymore
-        MenuItemCompat.setOnActionExpandListener(
-            searchMenuItem,
-            object : MenuItemCompat.OnActionExpandListener {
+        searchMenuItem.setOnActionExpandListener(
+            object : MenuItem.OnActionExpandListener {
                 override fun onMenuItemActionExpand(item: MenuItem): Boolean {
                     val view = currentFocus
                     if (view != null) {

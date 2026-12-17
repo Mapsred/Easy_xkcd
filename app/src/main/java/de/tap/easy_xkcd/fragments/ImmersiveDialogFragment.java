@@ -63,14 +63,7 @@ public class ImmersiveDialogFragment extends DialogFragment {
         // It is necessary to call executePendingTransactions() on the FragmentManager
         // before hiding the navigation bar, because otherwise getWindow() would raise a
         // NullPointerException since the window was not yet created.
-        getFragmentManager().executePendingTransactions();
-
-        // Hide the navigation bar. It is important to do this after show() was called.
-        // If we would do this in onCreateDialog(), we would get a requestFeature()
-        // error.
-        getDialog().getWindow().getDecorView().setSystemUiVisibility(
-                getActivity().getWindow().getDecorView().getSystemUiVisibility()
-        );
+        getParentFragmentManager().executePendingTransactions();
 
         // Make the dialogs window focusable again.
         getDialog().getWindow().clearFlags(

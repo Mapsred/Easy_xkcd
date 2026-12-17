@@ -5,6 +5,7 @@ import android.graphics.Bitmap
 import android.net.Uri
 import androidx.core.content.FileProvider
 import androidx.core.text.HtmlCompat
+import com.bumptech.glide.Glide
 import com.tap.xkcd_reader.R
 import dagger.Module
 import dagger.Provides
@@ -12,7 +13,6 @@ import dagger.hilt.InstallIn
 import dagger.hilt.android.components.ViewModelComponent
 import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
-import de.tap.easy_xkcd.GlideApp
 import de.tap.easy_xkcd.database.ProgressStatus
 import de.tap.easy_xkcd.explainXkcd.ExplainXkcdApi
 import de.tap.easy_xkcd.utils.AppSettings
@@ -100,7 +100,7 @@ interface ComicRepository {
 
 @Singleton
 class ComicRepositoryImpl @Inject constructor(
-    @ApplicationContext private val context: Context,
+    @param:ApplicationContext private val context: Context,
     private val sharedPrefs: SharedPrefManager,
     private val settings: AppSettings,
     private val comicDao: ComicDao,
@@ -257,7 +257,7 @@ class ComicRepositoryImpl @Inject constructor(
         val comic = comicDao.getComic(number)
         if (!hasDownloadedComicImage(number) && comic != null) {
             try {
-                GlideApp.with(context)
+                Glide.with(context)
                     .asBitmap()
                     .load(comic.url)
                     .submit()

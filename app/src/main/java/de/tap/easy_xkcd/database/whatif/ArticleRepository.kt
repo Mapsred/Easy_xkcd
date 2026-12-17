@@ -3,13 +3,13 @@ package de.tap.easy_xkcd.database.whatif
 import android.content.Context
 import android.graphics.Bitmap
 import android.net.Uri
+import com.bumptech.glide.Glide
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.android.components.ViewModelComponent
 import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
-import de.tap.easy_xkcd.GlideApp
 import de.tap.easy_xkcd.database.ProgressStatus
 import de.tap.easy_xkcd.reddit.RedditSearchApi
 import de.tap.easy_xkcd.utils.AppSettings
@@ -74,7 +74,7 @@ interface ArticleRepository {
 
 @Singleton
 class ArticleRepositoryImpl @Inject constructor(
-    @ApplicationContext private val context: Context,
+    @param:ApplicationContext private val context: Context,
     private val sharedPrefs: SharedPrefManager,
     private val settings: AppSettings,
     private val appTheme: AppTheme,
@@ -150,7 +150,7 @@ class ArticleRepositoryImpl @Inject constructor(
                 //download images
                 doc.select(".illustration").mapIndexed { index, e ->
                     try {
-                        GlideApp.with(context)
+                        Glide.with(context)
                             .asBitmap()
                             .load(getImageUrlFromElement(e))
                             .submit()
@@ -199,7 +199,7 @@ class ArticleRepositoryImpl @Inject constructor(
                 .also { max = it.size }
                 .mapIndexed { index, element ->
                     flow {
-                        emit(GlideApp.with(context)
+                        emit(Glide.with(context)
                             .asBitmap()
                             .load(getImageUrlFromElement(element))
                             .submit()

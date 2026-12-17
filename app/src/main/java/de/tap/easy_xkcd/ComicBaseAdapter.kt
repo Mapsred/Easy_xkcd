@@ -4,14 +4,15 @@ import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.Color
 import android.net.Uri
-import android.text.Html
 import android.view.View
 import android.widget.ImageView
 import android.widget.TextView
 import androidx.cardview.widget.CardView
 import androidx.core.content.ContextCompat
+import androidx.core.text.HtmlCompat
 import androidx.recyclerview.widget.RecyclerView
 import androidx.swiperefreshlayout.widget.CircularProgressDrawable
+import com.bumptech.glide.Glide
 import com.bumptech.glide.load.DataSource
 import com.bumptech.glide.load.engine.GlideException
 import com.bumptech.glide.load.resource.gif.GifDrawable
@@ -106,7 +107,7 @@ abstract class ComicBaseAdapter<ViewHolder: ComicViewHolder>(
         }
 
         val prefix = if (appSettings.subtitleEnabled) "" else "$comic.number: "
-        holder.title.text = prefix + Html.fromHtml(Comic.getInteractiveTitle(comic, context))
+        holder.title.text = prefix + HtmlCompat.fromHtml(Comic.getInteractiveTitle(comic, context), HtmlCompat.FROM_HTML_MODE_LEGACY)
 
         if (appTheme.invertColors) {
             holder.image?.colorFilter = appTheme.colorFilter()
@@ -123,13 +124,13 @@ abstract class ComicBaseAdapter<ViewHolder: ComicViewHolder>(
 
         holder.image?.let { image ->
             if (gifId != null) {
-                GlideApp.with(context)
+                Glide.with(context)
                     .asGif()
                     .load(gifId)
                     .listener(ComicRequestListener<GifDrawable>(comic, holder))
                     .into(image)
             } else {
-                GlideApp.with(context)
+                Glide.with(context)
                     .asBitmap()
                     .load(if (appSettings.fullOfflineEnabled) getOfflineUri(comic.number) else comic.url)
                     .apply(RequestOptions().placeholder(makeProgressDrawable()))
