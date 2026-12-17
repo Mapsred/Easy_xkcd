@@ -377,12 +377,12 @@ class ComicRepositoryImpl @Inject constructor(
     private fun getPreview(query: String, transcript: String): String {
         var transcript = transcript
         return try {
-            val firstWord = query.split(" ".toRegex()).toTypedArray()[0].toLowerCase()
+            val firstWord = query.split(" ".toRegex()).toTypedArray()[0].lowercase()
             transcript = transcript.replace(".", ". ").replace("?", "? ").replace("]]", " ")
                 .replace("[[", " ").replace("{{", " ").replace("}}", " ")
             val words = ArrayList(
                 Arrays.asList(
-                    *transcript.toLowerCase().split(" ".toRegex()).toTypedArray()
+                    *transcript.lowercase().split(" ".toRegex()).toTypedArray()
                 )
             )
             var i = 0

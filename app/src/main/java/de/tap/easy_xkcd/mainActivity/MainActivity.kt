@@ -133,7 +133,7 @@ class MainActivity : BaseActivity() {
         bottomNavigationView.selectedItemId = if (toFavorites) R.id.nav_favorites else R.id.nav_browser
     }
 
-    override fun onNewIntent(intent: Intent?) {
+    override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
 
         bottomNavigationListener.handleNewIntent(intent)

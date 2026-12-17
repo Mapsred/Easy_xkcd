@@ -7,9 +7,15 @@ import android.graphics.BitmapFactory
 import android.graphics.Color
 import android.os.Build
 import android.os.Bundle
+import android.view.View
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.widget.Toolbar
 import androidx.core.content.ContextCompat
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.updateLayoutParams
+import androidx.core.view.updatePadding
 import com.tap.xkcd_reader.R
 import de.tap.easy_xkcd.database.ProgressStatus
 import de.tap.easy_xkcd.utils.*
@@ -39,6 +45,10 @@ abstract class BaseActivity : AppCompatActivity() {
             )
         }
         super.onCreate(savedInstanceState)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.VANILLA_ICE_CREAM) {
+            // Edge-to-edge is enforced when targeting Android 15+, so make it explicit
+            WindowCompat.setDecorFitsSystemWindows(window, false)
+        }
     }
 
     /**
@@ -56,10 +66,43 @@ abstract class BaseActivity : AppCompatActivity() {
         window.statusBarColor = appTheme.primaryColorDark
         setSupportActionBar(toolbar)
         supportActionBar?.setDisplayHomeAsUpEnabled(true)
+        applySystemBarInsets(toolbar)
         toolbar.setBackgroundColor(appTheme.getPrimaryColor(false))
         if (appTheme.amoledThemeEnabled()) {
             toolbar.popupTheme = R.style.ThemeOverlay_AmoledBackground
         }
+    }
+
+    /**
+     * Keeps content clear of the system bars when the window is drawn edge-to-edge (Android 15+).
+     * The toolbar extends under the status bar so that area keeps the toolbar color.
+     * On older versions the decor view already consumed these insets, so they are all zero.
+     */
+    private fun applySystemBarInsets(toolbar: Toolbar) {
+        val content = findViewById<View>(android.R.id.content) ?: return
+        val baseToolbarHeight = toolbar.layoutParams?.height ?: 0
+        val baseToolbarPaddingTop = toolbar.paddingTop
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.VANILLA_ICE_CREAM) {
+            WindowCompat.getInsetsController(window, window.decorView)
+                .isAppearanceLightStatusBars = false
+        }
+        ViewCompat.setOnApplyWindowInsetsListener(content) { view, insets ->
+            val bars = insets.getInsets(
+                WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout()
+            )
+            val ime = insets.getInsets(WindowInsetsCompat.Type.ime())
+            view.updatePadding(
+                left = bars.left,
+                right = bars.right,
+                bottom = maxOf(bars.bottom, ime.bottom)
+            )
+            toolbar.updatePadding(top = baseToolbarPaddingTop + bars.top)
+            if (baseToolbarHeight > 0) {
+                toolbar.updateLayoutParams { height = baseToolbarHeight + bars.top }
+            }
+            WindowInsetsCompat.CONSUMED
+        }
+        ViewCompat.requestApplyInsets(content)
     }
 
     //Useful for when starting a Async Task that would be leaked by screen rotation
