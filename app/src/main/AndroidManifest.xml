@@ -220,10 +220,16 @@
                 android:value="de.tap.easy_xkcd.mainActivity.MainActivity" />
         </activity>
 
+        <!-- WorkManager is initialized on demand with the Hilt worker factory (see EasyXkcdApp) -->
         <provider
             android:name="androidx.startup.InitializationProvider"
             android:authorities="${applicationId}.androidx-startup"
-            tools:node="remove">
+            android:exported="false"
+            tools:node="merge">
+            <meta-data
+                android:name="androidx.work.WorkManagerInitializer"
+                android:value="androidx.startup"
+                tools:node="remove" />
         </provider>
 
         <provider
@@ -260,6 +266,12 @@
                 android:name="android.appwidget.provider"
                 android:resource="@xml/widget_latest_info" />
         </receiver>
+
+        <!-- Only needed for ACRA attachments, which are not used -->
+        <provider
+            android:name="org.acra.attachment.AcraContentProvider"
+            android:authorities="${applicationId}.acra"
+            tools:node="remove" />
 
         <activity
             android:name="de.tap.easy_xkcd.acra.CrashReportActivity"
