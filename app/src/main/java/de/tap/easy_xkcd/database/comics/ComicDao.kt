@@ -5,13 +5,11 @@ import kotlinx.coroutines.flow.Flow
 
 @Dao
 interface ComicDao {
-    @MapInfo(keyColumn = "number")
     @Query("SELECT * FROM Comic")
-    fun getComics() : Flow<Map<Int, Comic>>
+    fun getComics() : Flow<Map<@MapColumn(columnName = "number") Int, Comic>>
 
-    @MapInfo(keyColumn = "number")
     @Query("SELECT * FROM Comic")
-    suspend fun getComicsSuspend(): Map<Int, Comic>
+    suspend fun getComicsSuspend(): Map<@MapColumn(columnName = "number") Int, Comic>
 
     @Query("SELECT * FROM Comic WHERE number=:number")
     suspend fun getComic(number: Int): Comic?

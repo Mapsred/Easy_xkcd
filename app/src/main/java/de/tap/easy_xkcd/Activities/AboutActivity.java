@@ -18,10 +18,11 @@
 package de.tap.easy_xkcd.Activities;
 
 import android.os.Bundle;
-import android.text.Html;
 import android.text.method.LinkMovementMethod;
 import android.util.Log;
 import android.widget.TextView;
+
+import androidx.core.text.HtmlCompat;
 
 import com.tap.xkcd_reader.R;
 
@@ -52,7 +53,7 @@ public class AboutActivity extends BaseActivity {
         } catch (IOException e) {
             Log.e("error:", e.getMessage());
         }
-        tvAbout.setText(Html.fromHtml(sb.toString()));
+        tvAbout.setText(HtmlCompat.fromHtml(sb.toString(), HtmlCompat.FROM_HTML_MODE_LEGACY));
         tvAbout.setMovementMethod(LinkMovementMethod.getInstance());
     }
 

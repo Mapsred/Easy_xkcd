@@ -1,7 +1,6 @@
 package de.tap.easy_xkcd.whatIfArticleViewer
 
 import android.annotation.SuppressLint
-import android.app.ProgressDialog
 import android.content.Intent
 import android.net.Uri
 import android.os.Build
@@ -14,6 +13,7 @@ import android.view.View
 import android.view.animation.Animation
 import android.view.animation.AnimationUtils
 import android.webkit.JavascriptInterface
+import android.webkit.WebResourceRequest
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import android.widget.ImageView
@@ -32,6 +32,7 @@ import com.tap.xkcd_reader.databinding.ActivityWhatIfBinding
 import dagger.hilt.android.AndroidEntryPoint
 import de.tap.easy_xkcd.Activities.BaseActivity
 import de.tap.easy_xkcd.misc.OnSwipeTouchListener
+import de.tap.easy_xkcd.utils.ProgressDialog
 import de.tap.easy_xkcd.utils.observe
 import kotlinx.coroutines.launch
 import timber.log.Timber
@@ -59,12 +60,10 @@ class WhatIfActivity : BaseActivity() {
 
         setupToolbar(findViewById(R.id.toolbar))
 
-        progress = ProgressDialog(this)
+        progress = ProgressDialog(this, horizontal = false)
         model.loadingArticle.observe(this) {
             if (it) {
-                progress.setTitle(resources.getString(R.string.loading_article))
-                progress.setProgressStyle(ProgressDialog.STYLE_SPINNER)
-                progress.setCancelable(false)
+                progress.setTitle(R.string.loading_article)
                 progress.show()
             } else {
                 progress.dismiss()
@@ -123,8 +122,20 @@ class WhatIfActivity : BaseActivity() {
         }, "ref")
 
         binding.web.webViewClient = object : WebViewClient() {
+            override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
+                openUrl(request.url)
+                return true
+            }
+
+            // Still needed before Android 7.0
+            @Suppress("OVERRIDE_DEPRECATION")
             override fun shouldOverrideUrlLoading(view: WebView, url: String): Boolean {
-                val intent = Intent(Intent.ACTION_VIEW, Uri.parse(url))
+                openUrl(Uri.parse(url))
+                return true
+            }
+
+            private fun openUrl(url: Uri) {
+                val intent = Intent(Intent.ACTION_VIEW, url)
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
                     try {
                         startActivity(intent)
@@ -134,7 +145,6 @@ class WhatIfActivity : BaseActivity() {
                 } else {
                     startActivity(intent)
                 }
-                return true
             }
 
             override fun onPageFinished(view: WebView, url: String) {
@@ -160,6 +170,8 @@ class WhatIfActivity : BaseActivity() {
 
         // These are needed for MathJax
         binding.web.settings.domStorageEnabled = true
+        // No replacement short of serving the assets through WebViewAssetLoader
+        @Suppress("DEPRECATION")
         binding.web.settings.allowUniversalAccessFromFileURLs = true
 
         binding.web.setOnTouchListener(object : OnSwipeTouchListener(this@WhatIfActivity) {
@@ -282,8 +294,7 @@ class WhatIfActivity : BaseActivity() {
 
             R.id.action_thread -> {
                 lifecycleScope.launch {
-                    progress.setTitle(resources.getString(R.string.loading_thread))
-                    progress.isIndeterminate = true
+                    progress.setTitle(R.string.loading_thread)
                     progress.show()
 
                     val url = model.getRedditThread()
@@ -305,8 +316,8 @@ class WhatIfActivity : BaseActivity() {
         return super.onOptionsItemSelected(item)
     }
 
-    override fun onSaveInstanceState(savedInstanceState: Bundle) {
-        binding.web.saveState(savedInstanceState)
-        super.onSaveInstanceState(savedInstanceState)
+    override fun onSaveInstanceState(outState: Bundle) {
+        binding.web.saveState(outState)
+        super.onSaveInstanceState(outState)
     }
 }

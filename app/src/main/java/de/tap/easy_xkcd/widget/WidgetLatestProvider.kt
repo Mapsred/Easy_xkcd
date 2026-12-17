@@ -8,11 +8,11 @@ import android.content.Intent
 import android.graphics.Bitmap
 import android.view.View
 import android.widget.RemoteViews
+import com.bumptech.glide.Glide
 import com.bumptech.glide.request.target.AppWidgetTarget
 import com.bumptech.glide.request.transition.Transition
 import com.tap.xkcd_reader.R
 import dagger.hilt.android.AndroidEntryPoint
-import de.tap.easy_xkcd.GlideApp
 import de.tap.easy_xkcd.database.comics.Comic
 import de.tap.easy_xkcd.database.comics.ComicDao
 import de.tap.easy_xkcd.database.comics.XkcdApi
@@ -48,7 +48,7 @@ class WidgetLatestProvider : AppWidgetProvider() {
                 comicDao.getComic(sharedPrefManager.newestComic)
             }?.let { newestComic ->
                 val remoteViews = RemoteViews(context.packageName, R.layout.widget_latest_layout)
-                GlideApp.with(context)
+                Glide.with(context)
                     .asBitmap()
                     .load(newestComic.url)
                     .into(

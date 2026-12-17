@@ -9,8 +9,10 @@ import android.widget.ImageView
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
+import androidx.core.view.MenuProvider
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.*
 import com.google.android.material.floatingactionbutton.FloatingActionButton
@@ -30,7 +32,7 @@ import java.util.concurrent.TimeUnit
 import kotlin.random.Random
 
 @AndroidEntryPoint
-class ComicOverviewFragment : Fragment() {
+class ComicOverviewFragment : Fragment(), MenuProvider {
     val model: ComicOverviewViewModel by activityViewModels()
 
     private val mainActivity get() = activity as? MainActivity?
@@ -56,7 +58,7 @@ class ComicOverviewFragment : Fragment() {
     ): View {
         _binding = RecyclerLayoutBinding.inflate(inflater, container, false)
 
-        setHasOptionsMenu(true)
+        requireActivity().addMenuProvider(this, viewLifecycleOwner, Lifecycle.State.RESUMED)
 
         appTheme = AppTheme(requireActivity())
         sharedPrefs = SharedPrefManager(requireActivity())
@@ -228,8 +230,8 @@ class ComicOverviewFragment : Fragment() {
         )
     }
 
-    override fun onCreateOptionsMenu(menu: Menu, inflater: MenuInflater) {
-        inflater.inflate(R.menu.menu_overview_fragment, menu)
+    override fun onCreateMenu(menu: Menu, menuInflater: MenuInflater) {
+        menuInflater.inflate(R.menu.menu_overview_fragment, menu)
 
         model.bookmark.observe(viewLifecycleOwner) { bookmark ->
             menu.findItem(R.id.action_boomark)?.apply {
@@ -252,7 +254,7 @@ class ComicOverviewFragment : Fragment() {
         menu.findItem(R.id.action_hide_read)?.apply { isChecked = sharedPrefs.hideReadComics }
     }
 
-    override fun onOptionsItemSelected(item: MenuItem) = when (item.itemId) {
+    override fun onMenuItemSelected(menuItem: MenuItem) = when (menuItem.itemId) {
         R.id.action_overview_style -> {
             AlertDialog.Builder(requireContext()).setTitle(R.string.overview_style_title)
                 .setSingleChoiceItems(
@@ -294,7 +296,7 @@ class ComicOverviewFragment : Fragment() {
             true
         }
 
-        else -> super.onOptionsItemSelected(item)
+        else -> false
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
@@ -400,7 +402,7 @@ class ComicOverviewFragment : Fragment() {
                         markAsRead xor appTheme.nightThemeEnabled -> ContextCompat.getColor(
                             context, R.color.Read
                         )
-                        else -> ContextCompat.getColor(context, android.R.color.tertiary_text_light)
+                        else -> ContextCompat.getColor(context, R.color.Unread)
                     }
                 )
             }

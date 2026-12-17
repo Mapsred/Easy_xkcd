@@ -1,12 +1,10 @@
 package de.tap.easy_xkcd.comicBrowsing
 
-import android.content.Context
 import android.content.Intent
 import android.graphics.Bitmap
 import android.graphics.Color
 import android.net.Uri
 import android.os.Bundle
-import android.os.Vibrator
 import android.text.Html
 import android.transition.TransitionInflater
 import android.view.*
@@ -14,9 +12,13 @@ import android.widget.*
 import androidx.activity.addCallback
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
+import androidx.browser.customtabs.CustomTabColorSchemeParams
 import androidx.browser.customtabs.CustomTabsIntent
+import androidx.core.text.HtmlCompat
 import androidx.core.view.MenuCompat
+import androidx.core.view.MenuProvider
 import androidx.fragment.app.Fragment
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.RecyclerView
 import androidx.viewpager2.widget.ViewPager2
@@ -33,6 +35,7 @@ import de.tap.easy_xkcd.database.comics.Comic
 import de.tap.easy_xkcd.fragments.ImmersiveDialogFragment
 import de.tap.easy_xkcd.mainActivity.MainActivity
 import de.tap.easy_xkcd.utils.*
+import de.tap.easy_xkcd.utils.vibrate
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -40,7 +43,7 @@ import java.util.*
 import javax.inject.Inject
 
 @AndroidEntryPoint
-abstract class ComicBrowserBaseFragment : Fragment() {
+abstract class ComicBrowserBaseFragment : Fragment(), MenuProvider {
     private var _binding: PagerLayoutBinding? = null
     protected val binding get() = _binding!!
 
@@ -66,7 +69,7 @@ abstract class ComicBrowserBaseFragment : Fragment() {
     ): View? {
         _binding = PagerLayoutBinding.inflate(inflater, container, false)
 
-        setHasOptionsMenu(true)
+        requireActivity().addMenuProvider(this, viewLifecycleOwner, Lifecycle.State.RESUMED)
 
         settings = AppSettings(requireActivity())
         sharedPrefs = SharedPrefManager(requireActivity())
@@ -104,17 +107,11 @@ abstract class ComicBrowserBaseFragment : Fragment() {
 
         }
 
-        activity?.onBackPressedDispatcher
-            ?.addCallback {
-                if (settings.altBackButton) {
-                    showAltText()
-                } else {
-                    if (isEnabled) {
-                        isEnabled = false
-                        activity?.onBackPressed()
-                    }
-                }
+        if (settings.altBackButton) {
+            requireActivity().onBackPressedDispatcher.addCallback(viewLifecycleOwner) {
+                showAltText()
             }
+        }
 
         return binding.root
     }
@@ -162,7 +159,7 @@ abstract class ComicBrowserBaseFragment : Fragment() {
             override fun onDoubleTap(e: MotionEvent): Boolean {
                 if (settings.doubleTapToFavorite) {
                     toggleFavorite()
-                    (activity?.getSystemService(Context.VIBRATOR_SERVICE) as? Vibrator?)?.vibrate(100)
+                    activity?.vibrate(100)
                 } else {
                     // Implementation adapted from the PhotoView's default double tap listener
                     try {
@@ -180,7 +177,7 @@ abstract class ComicBrowserBaseFragment : Fragment() {
             fun altOrFullscreen(singleTap: Boolean) {
                 if ((singleTap xor settings.altLongTap) && !settings.alwaysShowAltText) {
                     if (settings.altVibration) {
-                        (activity?.getSystemService(Context.VIBRATOR_SERVICE) as? Vibrator?)?.vibrate(10)
+                        activity?.vibrate(10)
                     }
                     showAltText()
                 } else {
@@ -257,12 +254,10 @@ abstract class ComicBrowserBaseFragment : Fragment() {
 
     fun getDisplayedComic(): Comic? = model.selectedComic.value
 
-    override fun onCreateOptionsMenu(menu: Menu, inflater: MenuInflater) {
+    override fun onCreateMenu(menu: Menu, menuInflater: MenuInflater) {
         MenuCompat.setGroupDividerEnabled(menu, true)
 
         menu.findItem(R.id.action_alt)?.isVisible = sharedPrefs.showAltTip && !settings.alwaysShowAltText
-
-        super.onCreateOptionsMenu(menu, inflater)
     }
 
     fun toggleFavorite() {
@@ -276,7 +271,7 @@ abstract class ComicBrowserBaseFragment : Fragment() {
     private fun showAltText(fromMenu: Boolean = false): Boolean {
         //Show alt text
         getDisplayedComic()?.let { comic ->
-            ImmersiveDialogFragment.getInstance(Html.fromHtml(Html.escapeHtml(comic.altText)).toString()).apply {
+            ImmersiveDialogFragment.getInstance(HtmlCompat.fromHtml(Html.escapeHtml(comic.altText), HtmlCompat.FROM_HTML_MODE_LEGACY).toString()).apply {
                 if (fromMenu) {
                     dismissListener = ImmersiveDialogFragment.DismissListener {
                         //If the user selected the menu item for the first time, show the toast
@@ -295,8 +290,8 @@ abstract class ComicBrowserBaseFragment : Fragment() {
         return true
     }
 
-    override fun onOptionsItemSelected(item: MenuItem) =
-        when (item.itemId) {
+    override fun onMenuItemSelected(menuItem: MenuItem) =
+        when (menuItem.itemId) {
             R.id.action_share -> {
                 AlertDialog.Builder(requireContext()).setItems(R.array.share_dialog) { _, which ->
                     getDisplayedComic()?.let {
@@ -344,7 +339,7 @@ abstract class ComicBrowserBaseFragment : Fragment() {
                 }
                 true
             }
-            else -> super.onOptionsItemSelected(item)
+            else -> false
         }
 
     private fun openRedditThread() {
@@ -426,7 +421,11 @@ abstract class ComicBrowserBaseFragment : Fragment() {
             CustomTabActivityHelper.openCustomTab(
                 activity,
                 CustomTabsIntent.Builder()
-                    .setToolbarColor(appTheme.getPrimaryColor(false))
+                    .setDefaultColorSchemeParams(
+                        CustomTabColorSchemeParams.Builder()
+                            .setToolbarColor(appTheme.getPrimaryColor(false))
+                            .build()
+                    )
                     .build(),
                 Uri.parse(url),
                 BrowserFallback()

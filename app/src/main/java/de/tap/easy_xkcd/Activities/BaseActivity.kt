@@ -1,7 +1,6 @@
 package de.tap.easy_xkcd.Activities
 
 import android.app.ActivityManager.TaskDescription
-import android.app.ProgressDialog
 import android.content.pm.ActivityInfo
 import android.graphics.BitmapFactory
 import android.graphics.Color
@@ -26,13 +25,10 @@ abstract class BaseActivity : AppCompatActivity() {
     protected lateinit var sharedPrefs: SharedPrefManager
     protected lateinit var settings: AppSettings
     protected lateinit var appTheme: AppTheme
-    @JvmField @Deprecated("Remove when MainActivity.java is fully removed")
-    var defaultVisibility = 0
     override fun onCreate(savedInstanceState: Bundle?) {
         sharedPrefs = SharedPrefManager(this)
         appTheme = AppTheme(this)
         settings = AppSettings(this)
-        defaultVisibility = window.decorView.systemUiVisibility
         setTheme(appTheme.theme)
         if (appTheme.amoledThemeEnabled()) {
             window.decorView.setBackgroundColor(Color.BLACK)
@@ -55,15 +51,27 @@ abstract class BaseActivity : AppCompatActivity() {
      * Sets up the colors of toolbar, status bar and nav drawer
      */
     protected fun setupToolbar(toolbar: Toolbar) {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+        val color = appTheme.getPrimaryColor(false)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            setTaskDescription(
+                TaskDescription.Builder()
+                    .setLabel("Easy xkcd")
+                    .setIcon(R.mipmap.ic_easy_xkcd_recents)
+                    .setPrimaryColor(color)
+                    .build()
+            )
+        } else {
             val ic = BitmapFactory.decodeResource(resources, R.mipmap.ic_easy_xkcd_recents)
-            val color = appTheme.getPrimaryColor(false)
-            val description = TaskDescription("Easy xkcd", ic, color)
-            setTaskDescription(description)
-            if (settings.colorNavbar) window.navigationBarColor =
-                appTheme.primaryColorDark
+            @Suppress("DEPRECATION")
+            setTaskDescription(TaskDescription("Easy xkcd", ic, color))
         }
-        window.statusBarColor = appTheme.primaryColorDark
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.VANILLA_ICE_CREAM) {
+            // Since Android 15 the app is drawn edge-to-edge and system bar colors are ignored
+            @Suppress("DEPRECATION")
+            if (settings.colorNavbar) window.navigationBarColor = appTheme.primaryColorDark
+            @Suppress("DEPRECATION")
+            window.statusBarColor = appTheme.primaryColorDark
+        }
         setSupportActionBar(toolbar)
         supportActionBar?.setDisplayHomeAsUpEnabled(true)
         applySystemBarInsets(toolbar)
@@ -114,14 +122,11 @@ abstract class BaseActivity : AppCompatActivity() {
         requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_FULL_USER
     }
 
-    @Deprecated("Use collectAsProgressDialog extension function")
     protected inline fun collectProgress(progressId: Int, progressFlow: Flow<ProgressStatus>,
                                          crossinline actionWhenFinished: suspend () -> Unit) {
-        val progress = ProgressDialog(this)
-        progress.setTitle(resources?.getString(progressId))
-        progress.setProgressStyle(ProgressDialog.STYLE_HORIZONTAL)
+        val progress = ProgressDialog(this, horizontal = true)
+        progress.setTitle(progressId)
         progress.isIndeterminate = false
-        progress.setCancelable(false)
 
         progressFlow.observe(this) {
             when (it) {

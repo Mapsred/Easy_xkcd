@@ -1,35 +1,27 @@
 apply plugin: 'com.android.application'
-apply plugin: 'kotlin-android'
-
-apply plugin: 'kotlin-kapt'
+apply plugin: 'com.google.devtools.ksp'
 apply plugin: 'dagger.hilt.android.plugin'
 
 android {
     buildFeatures {
-        viewBinding true
-        buildConfig true
+        viewBinding = true
+        buildConfig = true
     }
 
-    compileSdk 36
+    compileSdk = 36
     defaultConfig {
         applicationId "de.tap.easy_xkcd"
-        minSdkVersion 21
-        targetSdkVersion 36
-        versionCode 193
-        versionName "8.4"
+        minSdk = 21
+        targetSdk = 36
+        versionCode = 193
+        versionName = "8.4"
 
-        javaCompileOptions {
-            annotationProcessorOptions {
-                arguments += ["room.schemaLocation": "$projectDir/schemas".toString()]
-            }
-        }
-
-        testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
+        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         testInstrumentationRunnerArguments clearPackageData: 'true'
     }
 
     testOptions {
-        execution 'ANDROIDX_TEST_ORCHESTRATOR'
+        execution = 'ANDROIDX_TEST_ORCHESTRATOR'
     }
 
     flavorDimensions += "version"
@@ -50,7 +42,7 @@ android {
         }
     }*/
 
-    packagingOptions {
+    packaging {
         jniLibs {
             excludes += ['META-INF/licenses/**']
         }
@@ -59,11 +51,8 @@ android {
         }
     }
     compileOptions {
-        sourceCompatibility JavaVersion.VERSION_17
-        targetCompatibility JavaVersion.VERSION_17
-    }
-    kotlinOptions {
-        jvmTarget = '17'
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
     }
 
     // Needed for Robolectric such that stuff like ContextCompat.getColor() works
@@ -73,11 +62,23 @@ android {
         }
     }
     lint {
-        abortOnError false
-        checkReleaseBuilds false
-        disable 'InvalidPackage'
+        abortOnError = false
+        checkReleaseBuilds = false
+        disable += 'InvalidPackage'
     }
-    namespace 'com.tap.xkcd_reader'
+    namespace = 'com.tap.xkcd_reader'
+}
+
+ksp {
+    arg("room.schemaLocation", "$projectDir/schemas".toString())
+}
+
+kotlin {
+    compilerOptions {
+        // Glide's KSP processor generates an internal class extending a package-private Java class
+        // (https://youtrack.jetbrains.com/issue/KTLC-271)
+        freeCompilerArgs.add('-Xwarning-level=EXPOSED_PACKAGE_PRIVATE_TYPE_FROM_INTERNAL_WARNING:disabled')
+    }
 }
 
 dependencies {
@@ -98,21 +99,17 @@ dependencies {
 
     implementation 'com.github.bumptech.glide:glide:4.16.0'
     testImplementation 'junit:junit:4.13.2'
-    annotationProcessor 'androidx.annotation:annotation:1.6.0'
-    kapt 'com.github.bumptech.glide:compiler:4.16.0'
+    ksp 'com.github.bumptech.glide:ksp:4.16.0'
 
     implementation 'com.github.chrisbanes:PhotoView:2.3.0'
     implementation 'org.jsoup:jsoup:1.13.1'
     implementation 'jp.wasabeef:recyclerview-animators:4.0.2'
-    implementation 'com.jakewharton:butterknife:7.0.1'
 
     implementation "androidx.core:core-ktx:1.16.0"
-    implementation "org.jetbrains.kotlin:kotlin-stdlib:$kotlin_version"
     implementation "androidx.activity:activity-ktx:1.10.1"
 
     implementation 'androidx.appcompat:appcompat:1.7.1'
     implementation 'androidx.constraintlayout:constraintlayout:1.1.3'
-    annotationProcessor 'com.jakewharton:butterknife:7.0.1'
 
     implementation 'com.squareup.okhttp3:okhttp:4.8.0'
     implementation "ru.gildor.coroutines:kotlin-coroutines-okhttp:1.0"
@@ -133,11 +130,11 @@ dependencies {
     implementation 'io.reactivex.rxjava3:rxandroid:3.0.0'
 
     // Hilt
-    implementation "com.google.dagger:hilt-android:$hilt_version"
-    kapt "com.google.dagger:hilt-android-compiler:$hilt_version"
+    implementation "com.google.dagger:hilt-android:${rootProject.hilt_version}"
+    ksp "com.google.dagger:hilt-android-compiler:${rootProject.hilt_version}"
 
     implementation "androidx.hilt:hilt-work:1.2.0"
-    kapt 'androidx.hilt:hilt-compiler:1.2.0'
+    ksp 'androidx.hilt:hilt-compiler:1.2.0'
 
     //Kotlin Coroutines
     implementation 'org.jetbrains.kotlinx:kotlinx-coroutines-core:1.8.1'
@@ -146,7 +143,7 @@ dependencies {
 
     // Room
     implementation "androidx.room:room-ktx:2.7.2"
-    kapt "androidx.room:room-compiler:2.7.2"
+    ksp "androidx.room:room-compiler:2.7.2"
     androidTestImplementation "androidx.room:room-testing:2.7.2"
 
     //Jetpack
@@ -156,11 +153,10 @@ dependencies {
     implementation 'androidx.core:core-ktx:1.16.0'
     implementation 'androidx.activity:activity-ktx:1.10.1'
     implementation 'androidx.fragment:fragment-ktx:1.8.8'
-    kapt 'androidx.lifecycle:lifecycle-compiler:2.9.1'
 
     testImplementation "org.robolectric:robolectric:4.15.1"
-    testImplementation "com.google.dagger:hilt-android-testing:$hilt_version"
-    kaptTest "com.google.dagger:hilt-android-compiler:$hilt_version"
+    testImplementation "com.google.dagger:hilt-android-testing:${rootProject.hilt_version}"
+    kspTest "com.google.dagger:hilt-android-compiler:${rootProject.hilt_version}"
 
     testImplementation "androidx.arch.core:core-testing:2.2.0"
 

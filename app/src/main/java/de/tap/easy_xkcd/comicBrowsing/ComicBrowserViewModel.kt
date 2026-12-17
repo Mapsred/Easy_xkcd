@@ -166,7 +166,7 @@ class ComicBrowserViewModel @Inject constructor(
 class FavoriteComicsViewModel @Inject constructor(
     private val repository: ComicRepository,
     //TODO rather pass in context as parameter
-    @ApplicationContext private val context: Context,
+    @param:ApplicationContext private val context: Context,
     sharedPrefs: SharedPrefManager,
 ) : ComicBrowserBaseViewModel(repository, sharedPrefs) {
 

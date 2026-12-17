@@ -2,7 +2,6 @@ package de.tap.easy_xkcd.comicBrowsing
 
 import android.app.Activity
 import android.app.AlertDialog
-import android.app.ProgressDialog
 import android.content.Intent
 import android.os.Bundle
 import android.view.*
@@ -14,6 +13,7 @@ import androidx.recyclerview.widget.DiffUtil
 import com.google.android.material.floatingactionbutton.FloatingActionButton
 import com.tap.xkcd_reader.R
 import dagger.hilt.android.AndroidEntryPoint
+import de.tap.easy_xkcd.utils.ProgressDialog
 import de.tap.easy_xkcd.utils.observe
 import timber.log.Timber
 
@@ -69,9 +69,8 @@ class FavoritesFragment : ComicBrowserBaseFragment() {
 
         model.importingFavorites.observe(viewLifecycleOwner) {
             if (it == true) {
-                progress = ProgressDialog(activity).apply {
+                progress = ProgressDialog(requireActivity(), horizontal = true).apply {
                     isIndeterminate = true
-                    setProgressStyle(ProgressDialog.STYLE_HORIZONTAL)
                     setTitle(R.string.pref_import_progress)
                     show()
                 }
@@ -109,19 +108,18 @@ class FavoritesFragment : ComicBrowserBaseFragment() {
         return view
     }
 
-    override fun onCreateOptionsMenu(menu: Menu, inflater: MenuInflater) {
-        inflater.inflate(R.menu.menu_favorites_fragment, menu)
+    override fun onCreateMenu(menu: Menu, menuInflater: MenuInflater) {
+        menuInflater.inflate(R.menu.menu_favorites_fragment, menu)
         menu.findItem(R.id.action_search)?.isVisible = false
-        super.onCreateOptionsMenu(menu, inflater)
+        super.onCreateMenu(menu, menuInflater)
     }
 
-    override fun onPrepareOptionsMenu(menu: Menu) {
+    override fun onPrepareMenu(menu: Menu) {
         menu.findItem(R.id.action_favorite)?.setIcon(R.drawable.ic_favorite_on_24dp)
-        super.onPrepareOptionsMenu(menu)
     }
 
-    override fun onOptionsItemSelected(item: MenuItem) =
-        when (item.itemId) {
+    override fun onMenuItemSelected(menuItem: MenuItem) =
+        when (menuItem.itemId) {
             R.id.delete_favorites -> {
                 model.removeAllFavorites()
                 true
@@ -151,6 +149,6 @@ class FavoritesFragment : ComicBrowserBaseFragment() {
 
                 true
             }
-            else -> super.onOptionsItemSelected(item)
+            else -> super.onMenuItemSelected(menuItem)
         }
 }
